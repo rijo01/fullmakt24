@@ -7,7 +7,7 @@ import { templates, categories } from '@/data/templates'
 import type { TemplateField } from '@/data/templates'
 import { trackEvent } from '@/lib/analytics'
 import { getCredits, useCredit, markCreditPending, PACKAGES } from '@/lib/packages'
-import { missingRequiredFields } from '@/lib/document-data'
+import { describeMissing, type MissingField } from '@/lib/document-data'
 import { readDraft, writeDraft, clearDrafts, hasDrafts, purgeOldDrafts, DRAFT_MAX_AGE_DAYS } from '@/lib/drafts'
 import { SESSION_ID_RE } from '@/lib/verify-session'
 import DocumentPreview from '@/components/DocumentPreview'
@@ -26,30 +26,82 @@ function useIsDesktop() {
   return isDesktop
 }
 
-function FormField({ field, value, onChange }: { field: TemplateField; value: string; onChange: (v: string) => void }) {
-  const base = "input-field text-sm"
+/** Fältets id i sidan, så att etiketten och listan över saknade fält kan peka på det. */
+const fieldDomId = (id: string) => `falt-${id}`
+
+function FormField({ field, value, onChange, invalid }: { field: TemplateField; value: string; onChange: (v: string) => void; invalid?: boolean }) {
+  const base = `input-field text-sm${invalid ? ' !border-red-400 ring-1 ring-red-300' : ''}`
+  // Kopplar felmeddelandet under fältet till fältet för skärmläsare.
+  const a11y = { id: fieldDomId(field.id), 'aria-invalid': invalid || undefined, 'aria-describedby': invalid ? `${fieldDomId(field.id)}-fel` : undefined }
   switch (field.type) {
     case 'textarea':
-      return <textarea className={`${base} min-h-[100px] resize-y`} placeholder={field.placeholder} value={value} onChange={e => onChange(e.target.value)} />
+      return <textarea {...a11y} className={`${base} min-h-[100px] resize-y`} placeholder={field.placeholder} value={value} onChange={e => onChange(e.target.value)} />
     case 'select':
       return (
-        <select className={base} value={value} onChange={e => onChange(e.target.value)}>
+        <select {...a11y} className={base} value={value} onChange={e => onChange(e.target.value)}>
           <option value="">Välj...</option>
           {field.options?.map(o => <option key={o} value={o}>{o}</option>)}
         </select>
       )
     case 'date':
-      return <input type="date" className={base} value={value} onChange={e => onChange(e.target.value)} />
+      return <input {...a11y} type="date" className={base} value={value} onChange={e => onChange(e.target.value)} />
     case 'checkbox':
       return (
         <label className="flex items-center gap-3 cursor-pointer">
-          <input type="checkbox" checked={value === 'true'} onChange={e => onChange(e.target.checked ? 'true' : '')} className="w-5 h-5 rounded border-navy-300 text-gold-500 focus:ring-gold-400" />
-          <span className="text-sm text-navy-500">{field.label}</span>
+          <input {...a11y} type="checkbox" checked={value === 'true'} onChange={e => onChange(e.target.checked ? 'true' : '')} className={`w-5 h-5 rounded border-navy-300 text-gold-500 focus:ring-gold-400${invalid ? ' ring-2 ring-red-300' : ''}`} />
+          <span className="text-sm text-navy-500">{field.label} {field.required && <span className="text-red-400">*</span>}</span>
         </label>
       )
     default:
-      return <input type={field.type === 'email' ? 'email' : field.type === 'phone' ? 'tel' : 'text'} className={base} placeholder={field.placeholder} value={value} onChange={e => onChange(e.target.value)} />
+      return <input {...a11y} type={field.type === 'email' ? 'email' : field.type === 'phone' ? 'tel' : 'text'} className={base} placeholder={field.placeholder} value={value} onChange={e => onChange(e.target.value)} />
   }
+}
+
+/** Etikett, fält, hjälptext och, när besökaren försökt gå vidare, besked om att fältet saknas. */
+function FieldRow({ field, value, onChange, invalid, showOk }: { field: TemplateField; value: string; onChange: (v: string) => void; invalid: boolean; showOk: boolean }) {
+  return (
+    <div>
+      {field.type !== 'checkbox' && (
+        <label htmlFor={fieldDomId(field.id)} className="text-sm font-medium text-navy-600 mb-1.5 block">
+          {field.label} {field.required && <span className="text-red-400">*</span>}
+        </label>
+      )}
+      <FormField field={field} value={value} onChange={onChange} invalid={invalid} />
+      {field.helpText && <p className="text-xs text-navy-400 mt-1">{field.helpText}</p>}
+      {invalid && (
+        <p id={`${fieldDomId(field.id)}-fel`} className="text-xs text-red-600 mt-1">
+          {field.type === 'select' ? 'Välj ett alternativ.' : field.type === 'checkbox' ? 'Kryssa i rutan.' : 'Fyll i fältet.'}
+        </p>
+      )}
+      {showOk && field.required && value.trim() && (
+        <div className="flex items-center gap-1 mt-1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-success"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="currentColor" strokeWidth="2"/><path d="M22 4L12 14.01l-3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <span className="text-xs text-success">OK</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Visas ovanför knappen när besökaren försökt gå vidare: vad som saknas, med länk till varje fält. */
+function MissingSummary({ items, onPick }: { items: MissingField[]; onPick: (m: MissingField) => void }) {
+  if (items.length === 0) return null
+  return (
+    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+      <p className="font-semibold">
+        {items.length === 1 ? 'Ett obligatoriskt fält saknas:' : `${items.length} obligatoriska fält saknas:`}
+      </p>
+      <ul className="mt-2 space-y-1">
+        {items.map(m => (
+          <li key={m.id}>
+            <button type="button" onClick={() => onPick(m)} className="text-left underline hover:text-red-900">
+              {m.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 export default function SkapaPage() {
@@ -62,6 +114,13 @@ export default function SkapaPage() {
   const [paying, setPaying] = useState(false)
   // Uttryckligt samtycke till direkt leverans och att ångerrätten upphör (2 kap. 11 § 11 distansavtalslagen).
   const [consent, setConsent] = useState(false)
+  // Besökaren har tryckt på Betala utan att kryssa i samtycket.
+  const [consentError, setConsentError] = useState(false)
+  // Steg där besökaren har försökt gå vidare med fält som saknas. Först då
+  // markeras fälten, så att ett tomt formulär inte möter besökaren med fel.
+  const [triedSteps, setTriedSteps] = useState<Set<number>>(() => new Set())
+  // Fält som ska få fokus när steget har visats (efter byte av steg).
+  const [focusTarget, setFocusTarget] = useState<string | null>(null)
   const [credits, setCreditsState] = useState(0)
   // Tvåspråkiga mallar kan köpas med engelsk översättning i samma PDF.
   const [packageType, setPackageType] = useState<'single' | 'bilingual'>('single')
@@ -167,8 +226,24 @@ export default function SkapaPage() {
     setHasStored(false)
   }, [])
 
+  // Fokus och skrollning till ett fält när det har ritats ut.
+  useEffect(() => {
+    if (!focusTarget) return
+    const el = document.getElementById(focusTarget)
+    if (el) {
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      el.focus({ preventScroll: true })
+    }
+    setFocusTarget(null)
+  }, [focusTarget, step])
+
   const handlePayment = useCallback(async () => {
-    if (!t || !consent) return
+    if (!t) return
+    if (!consent) {
+      setConsentError(true)
+      setFocusTarget('samtycke')
+      return
+    }
     setPaying(true)
 
     // Tvåspråkig PDF kan bara väljas för mallar som har en engelsk version.
@@ -236,10 +311,31 @@ export default function SkapaPage() {
   const price = PACKAGES[isBilingual ? 'bilingual' : 'single'].price
 
   // Samma krav som /betald ställer innan PDF:en skapas (missingRequiredFields).
-  const missing = missingRequiredFields(t, formData)
-  const requiredGivare = !missing.some(f => f.group === 'givare')
-  const requiredHavare = !missing.some(f => f.group === 'havare')
-  const requiredDetaljer = !missing.some(f => f.group === 'detaljer')
+  // Knapparna går alltid att trycka på; saknas något sägs det i stället för att
+  // knappen är grå och tyst.
+  const missing = describeMissing(t, formData)
+  const missingIds = new Set(missing.map(m => m.id))
+  const missingIn = (s: 1 | 2) => missing.filter(m => m.step === s)
+  const isInvalid = (f: TemplateField) => missingIds.has(f.id) && triedSteps.has(f.group === 'detaljer' ? 2 : 1)
+
+  /** Går vidare från steg `from`, eller markerar det som saknas (i steg 1 och 2 fram till och med `from`). */
+  const goNext = (from: 1 | 2 | 3) => {
+    const blocking = missing.filter(m => m.step <= Math.min(from, 2))
+    if (blocking.length === 0) {
+      setStep(from + 1)
+      return
+    }
+    const first = blocking[0]
+    setTriedSteps(prev => new Set([...prev, ...blocking.map(m => m.step)]))
+    if (first.step !== step) setStep(first.step)
+    setFocusTarget(fieldDomId(first.id))
+  }
+
+  /** Länk i listan över saknade fält: till rätt steg och fokus på fältet. */
+  const pickMissing = (m: MissingField) => {
+    if (m.step !== step) setStep(m.step)
+    setFocusTarget(fieldDomId(m.id))
+  }
 
   return (
     <div className="min-h-screen bg-surface">
@@ -307,19 +403,7 @@ export default function SkapaPage() {
                     <p className="text-sm text-navy-400 mb-6">{t.groupLabels?.givareHelp || 'Den person som ger fullmakten.'}</p>
                     <div className="space-y-4">
                       {givareFields.map(f => (
-                        <div key={f.id}>
-                          <label className="text-sm font-medium text-navy-600 mb-1.5 block">
-                            {f.label} {f.required && <span className="text-red-400">*</span>}
-                          </label>
-                          <FormField field={f} value={formData[f.id] || ''} onChange={v => updateField(f.id, v)} />
-                          {f.helpText && <p className="text-xs text-navy-400 mt-1">{f.helpText}</p>}
-                          {f.required && formData[f.id]?.trim() && (
-                            <div className="flex items-center gap-1 mt-1">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-success"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="currentColor" strokeWidth="2"/><path d="M22 4L12 14.01l-3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                              <span className="text-xs text-success">OK</span>
-                            </div>
-                          )}
-                        </div>
+                        <FieldRow key={f.id} field={f} value={formData[f.id] || ''} onChange={v => updateField(f.id, v)} invalid={isInvalid(f)} showOk />
                       ))}
                     </div>
                   </div>
@@ -328,24 +412,12 @@ export default function SkapaPage() {
                     <p className="text-sm text-navy-400 mb-6">{t.groupLabels?.havareHelp || 'Den person som tar emot fullmakten.'}</p>
                     <div className="space-y-4">
                       {havareFields.map(f => (
-                        <div key={f.id}>
-                          <label className="text-sm font-medium text-navy-600 mb-1.5 block">
-                            {f.label} {f.required && <span className="text-red-400">*</span>}
-                          </label>
-                          <FormField field={f} value={formData[f.id] || ''} onChange={v => updateField(f.id, v)} />
-                          {f.helpText && <p className="text-xs text-navy-400 mt-1">{f.helpText}</p>}
-                          {f.required && formData[f.id]?.trim() && (
-                            <div className="flex items-center gap-1 mt-1">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-success"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="currentColor" strokeWidth="2"/><path d="M22 4L12 14.01l-3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                              <span className="text-xs text-success">OK</span>
-                            </div>
-                          )}
-                        </div>
+                        <FieldRow key={f.id} field={f} value={formData[f.id] || ''} onChange={v => updateField(f.id, v)} invalid={isInvalid(f)} showOk />
                       ))}
                     </div>
                   </div>
-                  <button onClick={() => setStep(2)} disabled={!requiredGivare || !requiredHavare}
-                    className={`w-full py-4 rounded-xl font-semibold transition-all ${requiredGivare && requiredHavare ? 'btn-primary' : 'bg-navy-100 text-navy-300 cursor-not-allowed'}`}>
+                  {triedSteps.has(1) && <MissingSummary items={missingIn(1)} onPick={pickMissing} />}
+                  <button onClick={() => goNext(1)} className="w-full py-4 rounded-xl font-semibold transition-all btn-primary">
                     Nästa: Specificera uppdraget →
                   </button>
                 </div>
@@ -359,22 +431,14 @@ export default function SkapaPage() {
                     <p className="text-sm text-navy-400 mb-6">Specificera vad fullmakten gäller.</p>
                     <div className="space-y-4">
                       {detaljFields.map(f => (
-                        <div key={f.id}>
-                          {f.type !== 'checkbox' && (
-                            <label className="text-sm font-medium text-navy-600 mb-1.5 block">
-                              {f.label} {f.required && <span className="text-red-400">*</span>}
-                            </label>
-                          )}
-                          <FormField field={f} value={formData[f.id] || ''} onChange={v => updateField(f.id, v)} />
-                          {f.helpText && <p className="text-xs text-navy-400 mt-1">{f.helpText}</p>}
-                        </div>
+                        <FieldRow key={f.id} field={f} value={formData[f.id] || ''} onChange={v => updateField(f.id, v)} invalid={isInvalid(f)} showOk={false} />
                       ))}
                     </div>
                   </div>
+                  {triedSteps.has(2) && <MissingSummary items={missingIn(2)} onPick={pickMissing} />}
                   <div className="flex gap-3">
                     <button onClick={() => setStep(1)} className="btn-secondary flex-1">← Tillbaka</button>
-                    <button onClick={() => setStep(3)} disabled={!requiredDetaljer}
-                      className={`flex-1 py-3 rounded-xl font-semibold transition-all ${requiredDetaljer ? 'btn-primary' : 'bg-navy-100 text-navy-300 cursor-not-allowed'}`}>
+                    <button onClick={() => goNext(2)} className="flex-1 py-3 rounded-xl font-semibold transition-all btn-primary">
                       Nästa: Granska →
                     </button>
                   </div>
@@ -502,8 +566,7 @@ export default function SkapaPage() {
 
                   <div className="flex gap-3">
                     <button onClick={() => setStep(2)} className="btn-secondary flex-1">← Ändra</button>
-                    <button onClick={() => setStep(4)} disabled={!requiredGivare || !requiredHavare || !requiredDetaljer}
-                      className={`flex-1 ${requiredGivare && requiredHavare && requiredDetaljer ? 'btn-gold' : 'py-3 rounded-xl font-semibold bg-navy-100 text-navy-300 cursor-not-allowed'}`}>
+                    <button onClick={() => goNext(3)} className="btn-gold flex-1">
                       {receiptOk ? 'Gå vidare →' : 'Bekräfta & Betala →'}
                     </button>
                   </div>
@@ -631,12 +694,15 @@ export default function SkapaPage() {
                     </div>
 
                     {/* Samtycke: 2 kap. 11 § 11 lag (2005:59) om distansavtal */}
-                    <label className="max-w-sm mx-auto mb-4 flex items-start gap-3 text-left text-sm text-navy-600 cursor-pointer">
+                    <label className={`max-w-sm mx-auto mb-4 flex items-start gap-3 text-left text-sm text-navy-600 cursor-pointer ${consentError && !consent ? 'rounded-xl border border-red-300 bg-red-50 p-3' : ''}`}>
                       <input
+                        id="samtycke"
                         type="checkbox"
                         checked={consent}
-                        onChange={e => setConsent(e.target.checked)}
+                        onChange={e => { setConsent(e.target.checked); if (e.target.checked) setConsentError(false) }}
                         required
+                        aria-invalid={consentError && !consent ? true : undefined}
+                        aria-describedby={consentError && !consent ? 'samtycke-fel' : undefined}
                         className="mt-1 h-4 w-4 shrink-0 accent-gold-600"
                       />
                       <span>
@@ -644,10 +710,15 @@ export default function SkapaPage() {
                         <Link href="/villkor" target="_blank" className="text-gold-700 underline hover:text-gold-800">Läs villkoren</Link>
                       </span>
                     </label>
+                    {consentError && !consent && (
+                      <p id="samtycke-fel" role="alert" className="max-w-sm mx-auto -mt-2 mb-4 text-left text-sm text-red-700">
+                        Kryssa i rutan ovan för att gå vidare till betalningen.
+                      </p>
+                    )}
 
                     <button
                       onClick={handlePayment}
-                      disabled={paying || !consent}
+                      disabled={paying}
                       className={`w-full max-w-sm mx-auto !py-4 text-lg ${credits > 0 ? 'btn-secondary' : 'btn-gold'} disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       {paying ? (

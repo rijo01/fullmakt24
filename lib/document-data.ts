@@ -66,6 +66,39 @@ export function missingRequiredFields(t: Template, formData: FormData): Template
   return t.fields.filter(f => f.required && !formData[f.id]?.trim())
 }
 
+/** Rubriken för fältets grupp, så som den står i formuläret. */
+export function groupTitle(t: Template, group: TemplateField['group']): string {
+  if (group === 'givare') return t.groupLabels?.givare || 'Fullmaktsgivare'
+  if (group === 'havare') return t.groupLabels?.havare || 'Fullmaktshavare'
+  return 'Uppdragsdetaljer'
+}
+
+/** Ett obligatoriskt fält som saknas, med det steg det står i och ett namn att visa. */
+export interface MissingField {
+  id: string
+  /** Steg 1 (parterna) eller steg 2 (uppdraget). */
+  step: 1 | 2
+  /** Gruppens rubrik och fältets etikett, t.ex. "Fullmaktsgivare: Personnummer". */
+  name: string
+}
+
+/**
+ * De obligatoriska fält som saknas, i formulärets ordning. Samma krav som
+ * missingRequiredFields; gruppen står med i namnet eftersom flera grupper kan
+ * ha fält med samma etikett (t.ex. "Personnummer").
+ */
+export function describeMissing(t: Template, formData: FormData): MissingField[] {
+  const order = { givare: 0, havare: 1, detaljer: 2 } as const
+  return missingRequiredFields(t, formData)
+    .map((f, i) => ({ f, i }))
+    .sort((a, b) => order[a.f.group ?? 'detaljer'] - order[b.f.group ?? 'detaljer'] || a.i - b.i)
+    .map(({ f }) => ({
+      id: f.id,
+      step: f.group === 'detaljer' ? 2 : 1,
+      name: `${groupTitle(t, f.group)}: ${f.label}`,
+    }))
+}
+
 /** Tvåspråkig PDF bara om mallen har en engelsk version. */
 const canBeBilingual = (t: Template, bilingual: boolean) => !!(bilingual && t.bilingual && t.en)
 
