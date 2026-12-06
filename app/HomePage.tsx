@@ -8,18 +8,19 @@ import { trackEvent } from '@/lib/analytics'
 import { stashSearch } from '@/lib/search-handoff'
 import { SITE_URL } from '@/lib/site'
 
+// Svaret ligger alltid i HTML:en från servern (<details>), stängt tills man
+// klickar. Flera frågor kan vara öppna samtidigt, som förut.
 function FAQItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false)
   return (
-    <div className="border-b border-navy-100 last:border-0">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-5 text-left group">
+    <details className="group/faq border-b border-navy-100 last:border-0">
+      <summary className="group w-full flex items-center justify-between py-5 text-left cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <span className="font-heading font-semibold text-navy-600 pr-4 group-hover:text-gold-600 transition-colors">{q}</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`text-navy-300 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="text-navy-300 shrink-0 transition-transform duration-200 group-open/faq:rotate-180">
           <path d="M6 9l6 6 6-6" />
         </svg>
-      </button>
-      {open && <div className="pb-5 text-sm text-navy-400 leading-relaxed -mt-1">{a}</div>}
-    </div>
+      </summary>
+      <div className="pb-5 text-sm text-navy-400 leading-relaxed -mt-1">{a}</div>
+    </details>
   )
 }
 

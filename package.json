@@ -15,7 +15,7 @@
     "test:form": "tsx --test tests/form/missing.test.ts tests/form/defaults.test.ts tests/form/giltiga-val.test.ts",
     "test:tratt": "tsx --test tests/tratt/intern.test.ts tests/tratt/tratt.test.ts tests/tratt/landningssida.test.ts",
     "test:bevakning": "tsx --test tests/bevakning/bevakning.test.ts",
-    "test:mallsida": "tsx --tsconfig tests/mallsida/tsconfig.json --test tests/mallsida/faq.test.ts"
+    "test:mallsida": "tsx --tsconfig tests/mallsida/tsconfig.json --test tests/mallsida/faq.test.ts tests/mallsida/startsida.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0",
