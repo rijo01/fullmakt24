@@ -9,8 +9,11 @@ import { SITE_URL } from '@/lib/site'
 import { sendTratt } from '@/lib/tratt'
 
 // FAQ-svar i mall-JSON får innehålla länkar som [text](https://…). De visas som
-// klickbara länkar i FAQ-listan och som "text (url)" i FAQPage-schemat.
+// riktiga <a>-länkar i FAQ-listan och som "text (url)" i FAQPage-schemat.
+// Länkar till fullmakt24.se blir relativa och öppnas i samma flik; externa
+// länkar öppnas i ny flik.
 const FAQ_LINK_RE = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g
+const EGEN_HOST = /^https:\/\/(www\.)?fullmakt24\.se(?=\/|$)/
 
 function faqPlainText(text: string): string {
   return text.replace(FAQ_LINK_RE, '$1 ($2)')
@@ -22,10 +25,17 @@ function renderFaqAnswer(text: string) {
   for (const m of text.matchAll(FAQ_LINK_RE)) {
     const idx = m.index ?? 0
     if (idx > last) parts.push(text.slice(last, idx))
+    const intern = EGEN_HOST.test(m[2])
     parts.push(
-      <a key={idx} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-gold-600 underline hover:text-gold-700">
-        {m[1]}
-      </a>,
+      intern ? (
+        <a key={idx} href={m[2].replace(EGEN_HOST, '') || '/'} className="text-gold-600 underline hover:text-gold-700">
+          {m[1]}
+        </a>
+      ) : (
+        <a key={idx} href={m[2]} target="_blank" rel="noopener" className="text-gold-600 underline hover:text-gold-700">
+          {m[1]}
+        </a>
+      ),
     )
     last = idx + m[0].length
   }
@@ -70,7 +80,6 @@ function LanguageChoice({ name, lang, onChange }: { name: string; lang: Lang; on
 // FAQ:n och FAQPage-schemat byggs från exakt samma lista redan i server-HTML:en.
 export default function TemplateDetail({ slug, seoContent }: { slug: string; seoContent: TemplateContent | null }) {
   const t = templates.find(tp => tp.slug === slug)
-  const [faqOpen, setFaqOpen] = useState<number | null>(null)
   const [lang, setLang] = useState<Lang>('single')
   // Tratten (lib/tratt.ts): mallsidan räknas en gång per sidvisning.
   const counted = useRef(false)
@@ -258,7 +267,9 @@ export default function TemplateDetail({ slug, seoContent }: { slug: string; seo
             </div>
           )}
 
-          {/* ═══ FAQ ═══ */}
+          {/* ═══ FAQ ═══
+              Svaren ligger alltid i HTML:en från servern (<details>), stängda tills
+              man klickar. Samma name gör att en fråga i taget är öppen, som förut. */}
           <div className="mb-8">
             <h2 className="font-heading font-bold text-navy-500 text-xl mb-4">Vanliga frågor</h2>
             <div className="card overflow-hidden">
@@ -266,13 +277,13 @@ export default function TemplateDetail({ slug, seoContent }: { slug: string; seo
                 const q = 'question' in f ? f.question : f.q
                 const a = 'answer' in f ? f.answer : f.a
                 return (
-                  <div key={i} className="border-b border-navy-50 last:border-0">
-                    <button onClick={() => setFaqOpen(faqOpen === i ? null : i)} className="w-full flex items-center justify-between p-5 text-left group">
+                  <details key={i} name="mall-faq" className="group/faq border-b border-navy-50 last:border-0">
+                    <summary className="group w-full flex items-center justify-between p-5 text-left cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                       <span className="font-medium text-navy-600 pr-4 text-sm group-hover:text-gold-600 transition-colors">{q}</span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`text-navy-300 shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`}><path d="M6 9l6 6 6-6"/></svg>
-                    </button>
-                    {faqOpen === i && <div className="px-5 pb-5 text-sm text-navy-400 leading-relaxed -mt-2">{renderFaqAnswer(a)}</div>}
-                  </div>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="text-navy-300 shrink-0 transition-transform group-open/faq:rotate-180"><path d="M6 9l6 6 6-6"/></svg>
+                    </summary>
+                    <div className="px-5 pb-5 text-sm text-navy-400 leading-relaxed -mt-2">{renderFaqAnswer(a)}</div>
+                  </details>
                 )
               })}
             </div>
