@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { categories, templates } from '@/data/templates'
 import { MallarBrowser } from './MallarBrowser'
-import { canonicalWithOg } from '@/lib/og'
+import { baseOpenGraph, canonicalWithOg } from '@/lib/og'
 import { SITE_URL } from '@/lib/site'
 
 const breadcrumbSchema = {
@@ -17,8 +17,14 @@ const breadcrumbSchema = {
 
 // Självrefererande canonical och og:url: /mallar, eller /mallar?category=<slug> för en
 // känd kategori (de nio kategorisidorna i sitemapen).
+// Sökresultat (/mallar?search=…)
+// får noindex och ingen canonical: noindex och canonical ska inte blandas.
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
-  const raw = (await searchParams).category
+  const params = await searchParams
+  if (params.search !== undefined) {
+    return { robots: { index: false, follow: true }, alternates: { canonical: null }, openGraph: baseOpenGraph }
+  }
+  const raw = params.category
   const category = typeof raw === 'string' && categories.some(c => c.slug === raw) ? raw : null
   return canonicalWithOg(category ? `/mallar?category=${category}` : '/mallar')
 }

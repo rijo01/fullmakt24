@@ -180,11 +180,6 @@ export default function HomePage() {
     '@type': 'WebSite',
     name: 'Fullmakt24.se',
     url: SITE_URL,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${SITE_URL}/mallar?search={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
   }
 
   const faqSchema = {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { templates } from '@/data/templates'
 import { loadTemplateSeo } from '@/lib/template-seo'
-import { SITE_URL } from '@/lib/site'
+import { SITE_URL, mallUrl } from '@/lib/site'
 
 interface Props {
   params: Promise<{ category: string; slug: string }>
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Canonical URL – the single authoritative URL for each mall (template's true
   // category), so duplicate/cross-category paths point back here and Google
   // indexes only one version.
-  const canonical = `${SITE_URL}/mallar/${t.categorySlug}/${t.slug}`
+  const canonical = mallUrl(t)
 
   return {
     title: { absolute: title },

@@ -26,8 +26,8 @@
     "breadcrumbSchema": true
   },
   "internalLinks": [
-    {"text": "Fullmakt för barnets sjukvård", "href": "/mallar/vard-omsorg/fullmakt-barns-sjukvard"},
-    {"text": "Fullmakt för skolärenden", "href": "/mallar/forening-skola/fullmakt-skolarenden"},
+    {"text": "Fullmakt för barnets sjukvård", "href": "/mallar/foraldrar-barn/fullmakt-barns-sjukvard"},
+    {"text": "Fullmakt för skolärenden", "href": "/mallar/foraldrar-barn/fullmakt-skolarenden"},
     {"text": "Föräldramedgivande – resa med annan vuxen", "href": "/mallar/foraldrar-barn/foraldraredgivande-resa-annan-vuxen"}
   ],
   "lastUpdated": "2025-02-27"

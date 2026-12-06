@@ -1,7 +1,7 @@
 import { templates, categories } from '@/data/templates'
 import { blogPosts } from '@/data/blog'
 import { MetadataRoute } from 'next'
-import { SITE_URL } from '@/lib/site'
+import { SITE_URL, mallUrl } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_URL
@@ -33,10 +33,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }))
 
-  // /skapa-sidorna, villkor, integritet, cookies och api-docs har noindex och
-  // hör inte hemma i sitemapen.
+  // Bara mallsidorna. /skapa-sidorna har canonical till mallsidan och ska inte
+  // med; villkor, integritet, cookies och api-docs har noindex.
   const templatePages: MetadataRoute.Sitemap = templates.map(t => ({
-    url: `${baseUrl}/mallar/${t.categorySlug}/${t.slug}`,
+    url: mallUrl(t),
     lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.9,

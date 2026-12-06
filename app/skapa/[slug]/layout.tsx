@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { templates, categories } from '@/data/templates'
+import { mallUrl } from '@/lib/site'
 
 const NOINDEX: Metadata['robots'] = { index: false, follow: true }
 
@@ -27,9 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Rotlayoutens titelmall lägger till " | Fullmakt24.se".
     title: `Skapa ${t.name} – Mall & PDF`,
     // /skapa är formuläret, inte en sökingång – mallsidan är den som ska ranka.
-    // Rotlayoutens canonical (startsidan) ärvs annars och tas därför bort.
-    robots: NOINDEX,
-    alternates: { canonical: null },
+    // Canonical pekar därför på mallsidan. Ingen noindex: noindex tillsammans
+    // med canonical är motstridiga signaler, och Google kan då föra noindex
+    // vidare till mallsidan. follow ärvs från rotlayouten.
+    alternates: { canonical: mallUrl(t) },
     description: `Skapa ${t.name.toLowerCase()} online. Fyll i formuläret, granska och ladda ner som PDF. ${cat?.name || ''} – klar på 3 minuter.`,
     openGraph: {
       title: `Skapa ${t.name} | Fullmakt24.se`,
