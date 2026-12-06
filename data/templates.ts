@@ -859,7 +859,7 @@ function generateTemplates(): TemplateInput[] {
     name: 'Fullmakt till BRF-stämma',
     category: 'Boende & Vardag', categorySlug: 'boende-vardag',
     description: 'Fullmakt för en representant att rösta och agera på bostadsrättsföreningens årliga eller extra stämma.',
-    longDescription: 'Kan du inte delta på årsstämman eller extrastämman i din BRF? Denna fullmakt ger en annan bostadsrättshavare eller anhörig rätt att rösta och agera i ditt ställe. Bostadsrättslagen reglerar vem som kan vara fullmaktshavare.',
+    longDescription: 'Kan du inte delta på årsstämman eller extrastämman i din BRF? Med den här fullmakten kan ett ombud rösta och agera i ditt ställe. Ombudet ska vara din make, din sambo eller en annan medlem, om inte föreningens stadgar säger något annat (9 kap. 14 § bostadsrättslagen).',
     uppdragText: 'Företräda mig och rösta för min räkning vid den föreningsstämma som anges under Avser.',
     fields: [
       { id: 'fullmaktsgivare_namn', label: 'Bostadsrättshavaren (du)', type: 'text', placeholder: 'Anna Svensson', required: true, group: 'givare' },
