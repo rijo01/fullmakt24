@@ -831,7 +831,7 @@ function generateTemplates(): TemplateInput[] {
     name: 'Fullmakt för pensionsärenden',
     category: 'Ekonomi, Bank & Myndigheter', categorySlug: 'ekonomi-myndigheter',
     description: 'Fullmakt för att hantera pensionsärenden hos Pensionsmyndigheten och pensionsbolag.',
-    longDescription: 'Ger ditt ombud rätt att kommunicera med Pensionsmyndigheten, Försäkringskassan och din tjänstepensionsleverantör. Används av äldre som behöver hjälp att navigera pensionssystemet, eller av personer som är sjuka eller bor utomlands.',
+    longDescription: 'Ger ditt ombud rätt att kommunicera med Pensionsmyndigheten och ditt pensionsbolag. Används av äldre som behöver hjälp att navigera pensionssystemet, eller av personer som är sjuka eller bor utomlands.',
     fields: [
       { id: 'fullmaktsgivare_namn', label: 'Fullmaktsgivarens fullständiga namn', type: 'text', placeholder: 'Anna Svensson', required: true, group: 'givare' },
       { id: 'fullmaktsgivare_pnr', label: 'Personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'givare' },
