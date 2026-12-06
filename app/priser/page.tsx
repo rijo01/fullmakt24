@@ -203,8 +203,8 @@ export default function PriserPage() {
         <h2 className="text-2xl font-heading font-bold text-navy-500 text-center mb-8">Vanliga frågor om priser</h2>
         <div className="card p-6 space-y-0 divide-y divide-navy-50">
           {[
-            { q: 'Behöver jag skapa ett konto?', a: 'Nej, du kan betala och ladda ner direkt utan konto. Vill du spara dokumentet för framtida redigering kan du skapa ett konto.' },
-            { q: 'Vilka betalmetoder accepteras?', a: 'Vi accepterar kort (Visa/Mastercard) och faktura via Klarna.' },
+            { q: 'Behöver jag skapa ett konto?', a: 'Nej. Du betalar och laddar ner PDF:en direkt, utan konto. Vi sparar inte dokumentet hos oss, så spara PDF:en själv.' },
+            { q: 'Vilka betalmetoder accepteras?', a: 'Du kan betala med kort eller med Klarna.' },
             { q: 'Vad kostar ett enskilt dokument?', a: 'Ett enskilt dokument kostar 99 kr. Behöver du flera lönar sig Familjepaketet (3 st för 249 kr) eller Dödsbo- & anhörigpaketet (5 st för 399 kr).' },
             { q: 'Hur fungerar paketen?', a: 'När du köper ett paket får du 3 eller 5 nedladdningar. Du väljer själv vilka fullmakter du vill skapa och en nedladdning dras av per färdig PDF. Det är ett engångsköp utan abonnemang.' },
           ].map(f => (
