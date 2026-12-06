@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { templates, categories } from '@/data/templates'
@@ -8,6 +8,7 @@ import type { TemplateField } from '@/data/templates'
 import { trackEvent } from '@/lib/analytics'
 import { getCredits, useCredit, markCreditPending, PACKAGES } from '@/lib/packages'
 import { describeMissing, type MissingField } from '@/lib/document-data'
+import { formDefaults, todayInSweden } from '@/lib/form-defaults'
 import { sendTratt } from '@/lib/tratt'
 import { landningssida } from '@/lib/landningssida'
 import { readDraft, writeDraft, clearDrafts, hasDrafts, purgeOldDrafts, DRAFT_MAX_AGE_DAYS } from '@/lib/drafts'
@@ -114,7 +115,15 @@ export default function SkapaPage() {
   const slug = params?.slug as string
   const t = templates.find(tp => tp.slug === slug)
   const [step, setStep] = useState(1)
-  const [formData, setFormData] = useState<Record<string, string>>({})
+  // Det besökaren själv har skrivit. Sparas som utkast (lib/drafts.ts).
+  const [entered, setFormData] = useState<Record<string, string>>({})
+  // Dagens datum i svensk tid, satt i webbläsaren efter första renderingen.
+  const [today, setToday] = useState('')
+  useEffect(() => setToday(todayInSweden()), [])
+  // Formuläret med förvalda värden (t.ex. "Giltig från" = i dag). Ett förval
+  // sparas inte som utkast förrän besökaren går vidare till betalning, kredit
+  // eller kvitto; det besökaren skrivit, även ett tömt fält, går före förvalet.
+  const formData = useMemo(() => ({ ...(t && today ? formDefaults(t, today) : {}), ...entered }), [t, today, entered])
   const [paying, setPaying] = useState(false)
   // Uttryckligt samtycke till direkt leverans och att ångerrätten upphör (2 kap. 11 § 11 distansavtalslagen).
   const [consent, setConsent] = useState(false)
@@ -236,11 +245,11 @@ export default function SkapaPage() {
   }, [slug, t])
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && slug && Object.keys(formData).length > 0) {
-      writeDraft(slug, formData)
+    if (typeof window !== 'undefined' && slug && Object.keys(entered).length > 0) {
+      writeDraft(slug, entered)
       setHasStored(true)
     }
-  }, [formData, slug])
+  }, [entered, slug])
 
   // Tar bort alla utkast i den här webbläsaren och tömmer formuläret.
   // Formuläret töms i samma steg, annars sparar autosparningen tillbaka det.
