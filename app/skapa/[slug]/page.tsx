@@ -13,6 +13,7 @@ import { landningssida } from '@/lib/landningssida'
 import { readDraft, writeDraft, clearDrafts, hasDrafts, purgeOldDrafts, DRAFT_MAX_AGE_DAYS } from '@/lib/drafts'
 import { SESSION_ID_RE } from '@/lib/verify-session'
 import { ANDRADE_MALLAR, utkastPassar } from '@/lib/slug-alias'
+import { utanOgiltigaVal } from '@/lib/giltiga-val'
 import DocumentPreview from '@/components/DocumentPreview'
 import PreviewSheet from '@/components/PreviewSheet'
 
@@ -179,7 +180,7 @@ export default function SkapaPage() {
             const ids = t.fields.map(f => f.id)
             if (!utkastPassar(readDraft(slug), ids)) {
               const gammalt = fran ? readDraft(fran) : null
-              if (gammalt && utkastPassar(gammalt, ids)) setFormData(gammalt)
+              if (gammalt && utkastPassar(gammalt, ids)) setFormData(utanOgiltigaVal(gammalt, t.fields))
               else {
                 setFormData({})
                 setMallUppdaterad(true)
@@ -223,15 +224,16 @@ export default function SkapaPage() {
   }, [t, slug, formData, router])
 
   // Utkastet läses efter att gamla utkast rensats bort (lib/drafts.ts), så att
-  // ett utgånget utkast inte läses in och sparas på nytt.
+  // ett utgånget utkast inte läses in och sparas på nytt. Värden som inte
+  // längre finns i ett fälts vallista tas bort (lib/giltiga-val.ts).
   useEffect(() => {
     if (typeof window !== 'undefined' && slug) {
       purgeOldDrafts()
       const saved = readDraft(slug)
-      if (saved) setFormData(saved)
+      if (saved) setFormData(t ? utanOgiltigaVal(saved, t.fields) : saved)
       setHasStored(hasDrafts())
     }
-  }, [slug])
+  }, [slug, t])
 
   useEffect(() => {
     if (typeof window !== 'undefined' && slug && Object.keys(formData).length > 0) {

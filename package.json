@@ -12,7 +12,7 @@
     "test:betald": "tsx --test tests/betald/betald.test.ts tests/betald/slug-alias.test.ts",
     "test:analytics": "tsx --test tests/analytics/analytics.test.ts",
     "test:drafts": "tsx --test tests/drafts/drafts.test.ts",
-    "test:form": "tsx --test tests/form/missing.test.ts tests/form/defaults.test.ts",
+    "test:form": "tsx --test tests/form/missing.test.ts tests/form/defaults.test.ts tests/form/giltiga-val.test.ts",
     "test:tratt": "tsx --test tests/tratt/intern.test.ts tests/tratt/tratt.test.ts tests/tratt/landningssida.test.ts",
     "test:bevakning": "tsx --test tests/bevakning/bevakning.test.ts"
   },
