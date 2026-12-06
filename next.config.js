@@ -1,3 +1,13 @@
+const { gamla } = require('./data/slug-alias.json')
+
+// Mallar som bytt slug eller slagits ihop (data/slug-alias.json): 308 i ett
+// steg till den nya adressen. /mallar/<valfri kategori>/<gammal> går direkt
+// till rätt kategori, och query-strängen (t.ex. ?kvitto=) följer med.
+const slugRedirects = Object.entries(gamla).flatMap(([gammal, { ny, kategori }]) => [
+  { source: `/mallar/:category/${gammal}`, destination: `/mallar/${kategori}/${ny}`, permanent: true },
+  { source: `/skapa/${gammal}`, destination: `/skapa/${ny}`, permanent: true },
+])
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -20,6 +30,7 @@ const nextConfig = {
         destination: '/mallar?category=vard-omsorg',
         permanent: true,
       },
+      ...slugRedirects,
     ]
   },
 }

@@ -120,11 +120,11 @@ function HeroSearch() {
 }
 
 const FEATURED_SLUGS = [
-  'generell-fullmakt',
+  'generalfullmakt-privatperson',
   'fullmakt-bank',
   'fullmakt-apotek',
   'fullmakt-skatteverket',
-  'framtidsfullmakt-komplett-2026',
+  'framtidsfullmakt-komplett',
   'fullmakt-paket-post',
 ]
 

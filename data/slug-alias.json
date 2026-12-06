@@ -1,0 +1,27 @@
+{
+  "_om": "Mallar som har bytt slug eller slagits ihop (2026-12). Gammal slug -> ny slug och dess kategori. Läses av next.config.js (308 för /mallar och /skapa) och lib/slug-alias.ts (kvittolänkar, /betald, bevakningen). Ta aldrig bort en rad: gamla köp i Stripe har kvar den gamla slugen. 'andrade' är mallar som behållit sin slug men fått nya fält.",
+  "gamla": {
+    "fullmakt-sjukvard-behandling-2026": { "ny": "fullmakt-sjukvard-behandling", "kategori": "vard-omsorg" },
+    "fullmakt-sjukvard": { "ny": "fullmakt-sjukvard-behandling", "kategori": "vard-omsorg" },
+    "fullmakt-skatt-deklaration-2026": { "ny": "fullmakt-skatt-deklaration", "kategori": "ekonomi-myndigheter" },
+    "fullmakt-deklaration": { "ny": "fullmakt-skatt-deklaration", "kategori": "ekonomi-myndigheter" },
+    "fullmakt-bostadsratt-stamma-2026": { "ny": "fullmakt-bostadsratt-stamma", "kategori": "boende-vardag" },
+    "fullmakt-bostadsforening": { "ny": "fullmakt-bostadsratt-stamma", "kategori": "boende-vardag" },
+    "fullmakt-pensionsarenden-2026": { "ny": "fullmakt-pension", "kategori": "ekonomi-myndigheter" },
+    "generalfullmakt-privatperson-2026": { "ny": "generalfullmakt-privatperson", "kategori": "ekonomi-myndigheter" },
+    "generell-fullmakt": { "ny": "generalfullmakt-privatperson", "kategori": "ekonomi-myndigheter" },
+    "fullmakt-bat-registrering-2026": { "ny": "fullmakt-bat-registrering", "kategori": "resa-transport" },
+    "fullmakt-bankkonto-uttag-2026": { "ny": "fullmakt-bank", "kategori": "ekonomi-myndigheter" },
+    "fullmakt-hyreslagenh-forsalj-2026": { "ny": "fullmakt-hyresratt-overlatelse", "kategori": "boende-vardag" },
+    "fullmakt-hyresratt-overlatelse-2026": { "ny": "fullmakt-hyresratt-overlatelse", "kategori": "boende-vardag" },
+    "fullmakt-lagenhetsbyte": { "ny": "fullmakt-hyresratt-overlatelse", "kategori": "boende-vardag" },
+    "fullmakt-fordon-forsaljning-2026": { "ny": "fullmakt-fordon-forsaljning", "kategori": "resa-transport" },
+    "framtidsfullmakt-komplett-2026": { "ny": "framtidsfullmakt-komplett", "kategori": "seniorer-omsorg" },
+    "dodsbo-fullmakt-arvinge-2026": { "ny": "dodsbo-fullmakt-arvinge", "kategori": "digitalt-dodsbo" },
+    "fullmakt-arbetsgivarintyg-lon-2026": { "ny": "fullmakt-arbetsgivarintyg-lon", "kategori": "ekonomi-myndigheter" },
+    "fullmakt-forsakring-skadesanmalan-2026": { "ny": "fullmakt-forsakring-skadesanmalan", "kategori": "ekonomi-myndigheter" },
+    "medgivande-barn-ensamresa-flyg-2026": { "ny": "medgivande-barn-ensamresa-flyg", "kategori": "foraldrar-barn" },
+    "medgivande-medicinsk-behandling-utomlands-2026": { "ny": "medgivande-medicinsk-behandling-utomlands", "kategori": "foraldrar-barn" }
+  },
+  "andrade": ["fullmakt-pension"]
+}

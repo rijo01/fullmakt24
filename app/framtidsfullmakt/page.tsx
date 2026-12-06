@@ -189,8 +189,8 @@ const faq = [
 
 const templateLinks = [
   {
-    name: 'Framtidsfullmakt 2026 – komplett mall',
-    href: '/mallar/seniorer-omsorg/framtidsfullmakt-komplett-2026',
+    name: 'Framtidsfullmakt – komplett mall',
+    href: '/mallar/seniorer-omsorg/framtidsfullmakt-komplett',
     note: 'Fullmaktshavare, ersättare och de angelägenheter fullmakten ska omfatta.',
   },
   {
@@ -330,7 +330,7 @@ export default function FramtidsfullmaktPage() {
             innehåller två fullmakter, en för var och en av er.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/mallar/seniorer-omsorg/framtidsfullmakt-komplett-2026" className="btn-gold inline-flex items-center gap-2">
+            <Link href="/mallar/seniorer-omsorg/framtidsfullmakt-komplett" className="btn-gold inline-flex items-center gap-2">
               Framtidsfullmakt – komplett mall
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
             </Link>

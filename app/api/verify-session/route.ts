@@ -17,7 +17,9 @@ function fail(status: number) {
  * GET /api/verify-session?session_id=cs_…&package=family paketköp
  * GET /api/verify-session?session_id=cs_…&credit=1       inlösen av paketkredit
  *
- * Svarar bara { ok: true, packageType, landningssida } eller { ok: false }.
+ * Svarar bara { ok: true, packageType, landningssida, kopSlug } eller { ok: false }.
+ * kopSlug är mallen som köptes (vid enskilt köp). Den skiljer sig från slug när
+ * mallen sedan bytt slug eller slagits ihop (data/slug-alias.json).
  * landningssida är sökvägen besöket började på (lib/landningssida.ts), för
  * purchase-händelsen. Inga uppgifter om kunden eller betalningen skickas tillbaka.
  */
@@ -47,6 +49,10 @@ export async function GET(req: NextRequest) {
 
   const result = checkSession({ payment_status: session.payment_status, metadata: session.metadata }, request)
   return result.ok
-    ? NextResponse.json({ ...result, landningssida: rensaLandningssida(session.metadata?.landningssida) }, { headers: NO_STORE })
+    ? NextResponse.json({
+        ...result,
+        landningssida: rensaLandningssida(session.metadata?.landningssida),
+        ...(request.kind === 'template' ? { kopSlug: session.metadata?.templateSlug || '' } : {}),
+      }, { headers: NO_STORE })
     : fail(402)
 }

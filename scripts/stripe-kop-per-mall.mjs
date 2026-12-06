@@ -14,6 +14,7 @@
 //   DAGAR=30     bara de senaste N dagarna (standard 90)
 
 import Stripe from 'stripe'
+import alias from '../data/slug-alias.json' with { type: 'json' }
 
 const key = process.env.STRIPE_KEY
 if (!key) {
@@ -45,7 +46,8 @@ for await (const s of stripe.checkout.sessions.list({ created: { gte: since }, l
     continue
   }
   const meta = s.metadata || {}
-  const mall = meta.templateSlug || `paket:${meta.packageType || 'okänt'}`
+  // Köp av mallar som sedan bytt slug räknas på den nya (data/slug-alias.json).
+  const mall = meta.templateSlug ? (alias.gamla[meta.templateSlug]?.ny ?? meta.templateSlug) : `paket:${meta.packageType || 'okänt'}`
   // Köp från före landningssidan infördes saknar fältet.
   const sida = meta.landningssida || '(saknas)'
   const rad = perMall.get(mall) || { antal: 0, ore: 0, landning: new Map() }

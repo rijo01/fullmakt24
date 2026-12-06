@@ -3,6 +3,7 @@
 // API-routen /api/verify-session hämtar sessionen och anropar checkSession().
 
 import { isTemplatePackage, type PackageType } from './packages'
+import { nySlug } from './slug-alias'
 
 export const SESSION_ID_RE = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/
 const SLUG_RE = /^[a-z0-9-]{1,100}$/
@@ -42,7 +43,9 @@ export function checkSession(session: SessionLike, req: VerifyRequest): VerifyRe
 
   switch (req.kind) {
     case 'template':
-      return isTemplatePackage(type) && meta.templateSlug === req.slug
+      // Mallar som bytt slug eller slagits ihop (data/slug-alias.json): ett
+      // köp av den gamla mallen gäller den nya, utan ny betalning.
+      return isTemplatePackage(type) && !!meta.templateSlug && nySlug(meta.templateSlug) === nySlug(req.slug)
         ? { ok: true, packageType: type }
         : { ok: false }
     case 'package':

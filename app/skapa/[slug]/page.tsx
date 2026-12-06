@@ -12,6 +12,7 @@ import { sendTratt } from '@/lib/tratt'
 import { landningssida } from '@/lib/landningssida'
 import { readDraft, writeDraft, clearDrafts, hasDrafts, purgeOldDrafts, DRAFT_MAX_AGE_DAYS } from '@/lib/drafts'
 import { SESSION_ID_RE } from '@/lib/verify-session'
+import { ANDRADE_MALLAR, utkastPassar } from '@/lib/slug-alias'
 import DocumentPreview from '@/components/DocumentPreview'
 import PreviewSheet from '@/components/PreviewSheet'
 
@@ -137,6 +138,9 @@ export default function SkapaPage() {
   // /skapa/[slug]?kvitto=<checkout_session_id>. Sessionen kontrolleras mot
   // Stripe (betald och samma mall); inga personuppgifter läses därifrån.
   const [receipt, setReceipt] = useState<{ id: string; status: 'checking' | 'ok' | 'fail'; paidType?: 'single' | 'bilingual' } | null>(null)
+  // Kvitto för en mall som sedan har slagits ihop eller fått nya fält: det
+  // sparade utkastet passar inte formuläret, och köparen fyller i det igen.
+  const [mallUppdaterad, setMallUppdaterad] = useState(false)
 
   useEffect(() => {
     setCreditsState(getCredits())
@@ -165,6 +169,23 @@ export default function SkapaPage() {
           const paidType = data.packageType === 'bilingual' ? 'bilingual' : 'single'
           // Språkvalet följer det som betalades.
           setPackageType(paidType)
+          // Köpet gällde en mall som sedan bytt slug (kopSlug) eller fått nya fält.
+          // Ett utkast från den gamla slugen används om det passar formuläret
+          // (rent namnbyte); annars töms formuläret och raden om att mallen
+          // har uppdaterats visas.
+          const kop = typeof data.kopSlug === 'string' ? data.kopSlug : ''
+          const fran = kop && kop !== slug ? kop : null
+          if (t && (fran || ANDRADE_MALLAR.includes(slug))) {
+            const ids = t.fields.map(f => f.id)
+            if (!utkastPassar(readDraft(slug), ids)) {
+              const gammalt = fran ? readDraft(fran) : null
+              if (gammalt && utkastPassar(gammalt, ids)) setFormData(gammalt)
+              else {
+                setFormData({})
+                setMallUppdaterad(true)
+              }
+            }
+          }
           setReceipt({ id, status: 'ok', paidType })
         } else {
           setReceipt({ id, status: 'fail' })
@@ -172,7 +193,7 @@ export default function SkapaPage() {
       })
       .catch(() => { if (!cancelled) setReceipt({ id, status: 'fail' }) })
     return () => { cancelled = true }
-  }, [slug])
+  }, [slug, t])
 
   // Verifierat kvitto: samma nedladdningssida som efter betalning, som
   // kontrollerar sessionen mot Stripe igen innan PDF:en skapas.
@@ -380,6 +401,11 @@ export default function SkapaPage() {
         <div className="max-w-4xl mx-auto">
           <div className="lg:grid lg:grid-cols-[1fr_340px] gap-8">
             <div>
+              {mallUppdaterad && receipt?.status === 'ok' && (
+                <p role="status" className="mb-3 rounded-xl border border-gold-300 bg-gold-50 p-4 text-sm font-semibold text-navy-600">
+                  Mallen har uppdaterats, fyll i uppgifterna igen.
+                </p>
+              )}
               {receipt && receipt.status !== 'checking' && (
                 <div
                   role="status"

@@ -26,7 +26,7 @@
     "breadcrumbSchema": true
   },
   "internalLinks": [
-    {"text": "Fullmakt för sjukvård", "href": "/mallar/vard-omsorg/fullmakt-sjukvard"},
+    {"text": "Fullmakt för sjukvård och behandling", "href": "/mallar/vard-omsorg/fullmakt-sjukvard-behandling"},
     {"text": "Fullmakt för apotek", "href": "/mallar/vard-omsorg/fullmakt-apotek"},
     {"text": "Föräldramedgivande – resa med annan vuxen", "href": "/mallar/foraldrar-barn/foraldraredgivande-resa-annan-vuxen"}
   ],

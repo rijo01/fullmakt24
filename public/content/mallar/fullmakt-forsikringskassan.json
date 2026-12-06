@@ -26,7 +26,7 @@
     "breadcrumbSchema": true
   },
   "internalLinks": [
-    {"text": "Fullmakt för sjukvård", "href": "/mallar/vard-omsorg/fullmakt-sjukvard"},
+    {"text": "Fullmakt för sjukvård och behandling", "href": "/mallar/vard-omsorg/fullmakt-sjukvard-behandling"},
     {"text": "Fullmakt för pensionsärenden", "href": "/mallar/ekonomi-myndigheter/fullmakt-pension"},
     {"text": "Fullmakt för Skatteverket", "href": "/mallar/ekonomi-myndigheter/fullmakt-skatteverket"}
   ],

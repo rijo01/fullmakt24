@@ -34,7 +34,7 @@ test('fullständigt utkast: inget saknas, i varje mall', () => {
 })
 
 test('blanksteg räknas som tomt, valfria fält krävs inte', () => {
-  const t = templates.find(tp => tp.slug === 'generell-fullmakt')!
+  const t = templates.find(tp => tp.slug === 'fullmakt-bank')!
   const values = fillTemplate(t)
   const req = t.fields.find(f => f.required)!
   const opt = t.fields.find(f => !f.required)!

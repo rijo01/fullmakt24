@@ -40,7 +40,7 @@ test('ifyllda fält och fält med bara mellanslag', () => {
 })
 
 test('samma etikett i två grupper går att skilja åt', () => {
-  const t = bySlug('generalfullmakt-privatperson-2026')
+  const t = bySlug('generalfullmakt-privatperson')
   const names = describeMissing(t, {}).map(x => x.name)
   assert.equal(new Set(names).size, names.length, 'inga dubbletter')
 })

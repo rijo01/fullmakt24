@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { templates, categories } from '@/data/templates'
 import { trackEvent } from '@/lib/analytics'
+import { nySlug } from '@/lib/slug-alias'
 import { readDraft, clearDrafts, purgeOldDrafts, DRAFT_MAX_AGE_DAYS, type DraftData } from '@/lib/drafts'
 import { getPackage, getCredits, grantPackageCredits, getLastPackageSession, settleCreditPending, refundPendingCredits, creditWasRefunded } from '@/lib/packages'
 
@@ -12,7 +13,10 @@ import { Suspense } from 'react'
 
 function BetaldContent() {
   const searchParams = useSearchParams()
-  const slug = searchParams.get('slug')
+  // En Stripe-session som påbörjades innan mallen bytte slug kommer tillbaka
+  // med den gamla slugen (data/slug-alias.json); sidan använder den nya.
+  const slugIAdressen = searchParams.get('slug')
+  const slug = slugIAdressen ? nySlug(slugIAdressen) : null
   const sessionId = searchParams.get('session_id')
   const packageParam = searchParams.get('package')
   const usedCredit = searchParams.get('credit') === 'used'
@@ -99,6 +103,7 @@ function BetaldContent() {
     if (!draftRef.current) {
       purgeOldDrafts()
       draftRef.current = readDraft(slug)
+        ?? (slugIAdressen && slugIAdressen !== slug ? readDraft(slugIAdressen) : null)
     }
     return draftRef.current
   }

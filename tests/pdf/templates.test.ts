@@ -20,7 +20,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { templates, fieldLabelsEn, type Template, type TemplateField } from '../../data/templates'
+import { categories, templates, fieldLabelsEn, type Template, type TemplateField } from '../../data/templates'
 import { generatePdf, sectionHeading, sectionHeadings, formatDate, type PdfLang } from '../../lib/pdf-generator'
 import { buildPaidDocument, buildPreviewDocument } from '../../lib/document-data'
 import { fillTemplate, pdfTextItems, splitSections, countOccurrences, findBracketPlaceholders } from './harness'
@@ -118,10 +118,16 @@ async function checkTemplate(t: Template): Promise<Problem[]> {
   return problems
 }
 
-test('malldatan: 238 mallar, unika slugs, varje fält har en roll', () => {
-  assert.equal(templates.length, 238)
+test('malldatan: 229 mallar (238 före sammanslagningarna 2026-12), unika slugs, varje fält har en roll', () => {
+  assert.equal(templates.length, 229)
   assert.equal(new Set(templates.map(t => t.slug)).size, templates.length)
   for (const t of templates) for (const f of t.fields) assert.ok(f.role, `${t.slug}: ${f.id} saknar roll`)
+})
+
+test('kategoriernas antal räknas ur datan och summerar till totalen', () => {
+  for (const c of categories) assert.equal(c.templateCount, templates.filter(t => t.categorySlug === c.slug).length, c.slug)
+  assert.equal(categories.reduce((n, c) => n + c.templateCount, 0), templates.length)
+  for (const t of templates) assert.ok(categories.some(c => c.slug === t.categorySlug), `${t.slug}: okänd kategori ${t.categorySlug}`)
 })
 
 test('den betalda PDF:en för varje mall', async () => {
@@ -134,7 +140,7 @@ test('den betalda PDF:en för varje mall', async () => {
 })
 
 test('förhandsvisningen har vattenstämpel, den betalda PDF:en inte', async () => {
-  const t = templates.find(x => x.slug === 'generalfullmakt-privatperson-2026')!
+  const t = templates.find(x => x.slug === 'generalfullmakt-privatperson')!
   const values = fillTemplate(t)
   const preview = (await pdfTextItems(generatePdf(buildPreviewDocument(t, values, false)).output('arraybuffer'))).flat()
   const paid = (await pdfTextItems(generatePdf(buildPaidDocument(t, values, false)).output('arraybuffer'))).flat()

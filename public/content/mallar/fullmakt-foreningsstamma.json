@@ -26,9 +26,9 @@
     "breadcrumbSchema": true
   },
   "internalLinks": [
-    {"text": "Fullmakt för bostadsförening", "href": "/mallar/boende-vardag/fullmakt-bostadsforening"},
+    {"text": "Fullmakt till BRF-stämma", "href": "/mallar/boende-vardag/fullmakt-bostadsratt-stamma"},
     {"text": "Fullmakt för styrelsearbete", "href": "/mallar/forening-skola/fullmakt-styrelsearbete"},
-    {"text": "Generell fullmakt", "href": "/mallar/ekonomi-myndigheter/generell-fullmakt"}
+    {"text": "Generalfullmakt för privatperson", "href": "/mallar/ekonomi-myndigheter/generalfullmakt-privatperson"}
   ],
   "lastUpdated": "2025-02-27"
 }

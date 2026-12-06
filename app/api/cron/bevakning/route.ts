@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { REGLER, bedom, type Regel, type Session, type Tillstand } from '@/lib/bevakning'
 import { todayInSweden } from '@/lib/form-defaults'
 import { trattDb } from '@/lib/tratt-server'
+import { nySlug } from '@/lib/slug-alias'
 
 // Daglig bevakning (vercel.json, schedules.bevakning). Läser Stripe (bara
 // läsning) och tratten, skriver betalda köp per dag och mall till tratten, och
@@ -39,7 +40,8 @@ async function hamtaSessioner(stripe: Stripe, now: Date) {
       created,
       paid: s.payment_status === 'paid',
       status: (s.status ?? 'open') as Session['status'],
-      mall: s.metadata?.templateSlug || '-',
+      // Köp av mallar som sedan bytt slug räknas på den nya (data/slug-alias.json).
+      mall: s.metadata?.templateSlug ? nySlug(s.metadata.templateSlug) : '-',
     })
   }
   return { sessions, interna7d }

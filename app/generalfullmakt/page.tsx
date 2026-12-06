@@ -180,9 +180,9 @@ const faq = [
 ]
 
 const relatedTemplates = [
-  { name: 'Generalfullmakt för privatperson', href: '/mallar/ekonomi-myndigheter/generalfullmakt-privatperson-2026', note: 'Den breda mallen – fyll i och skriv under.' },
+  { name: 'Generalfullmakt för privatperson', href: '/mallar/ekonomi-myndigheter/generalfullmakt-privatperson', note: 'Den breda mallen – fyll i och skriv under.' },
   { name: 'Begränsad fullmakt', href: '/mallar/ekonomi-myndigheter/begransad-fullmakt', note: 'När uppdraget är avgränsat i tid eller ärende.' },
-  { name: 'Framtidsfullmakt 2026 – komplett mall', href: '/mallar/seniorer-omsorg/framtidsfullmakt-komplett-2026', note: 'Träder i kraft vid beslutsoförmåga.' },
+  { name: 'Framtidsfullmakt – komplett mall', href: '/mallar/seniorer-omsorg/framtidsfullmakt-komplett', note: 'Träder i kraft vid beslutsoförmåga.' },
   { name: 'Ömsesidig framtidsfullmakt för makar och sambor', href: '/mallar/seniorer-omsorg/framtidsfullmakt-omsesidig-makar', note: 'Två separata framtidsfullmakter, en för var och en av er.' },
   { name: 'Fullmakt för bankärenden', href: '/mallar/ekonomi-myndigheter/fullmakt-bank', note: 'Komplement till bankens egen blankett.' },
   { name: 'Guide: fullmakt vid bostadsförsäljning', href: '/fullmakt-salja-bostadsratt', note: 'Ska bostaden säljas krävs en särskild säljfullmakt.' },
@@ -307,7 +307,7 @@ export default function GeneralfullmaktPage() {
             Generalfullmakten för privatperson har befogenheter, giltighetstid och vittnesrader förberedda.
             Du fyller i uppgifterna, laddar ner som PDF och skriver under. 99 kr per dokument.
           </p>
-          <Link href="/mallar/ekonomi-myndigheter/generalfullmakt-privatperson-2026" className="btn-gold inline-flex items-center gap-2">
+          <Link href="/mallar/ekonomi-myndigheter/generalfullmakt-privatperson" className="btn-gold inline-flex items-center gap-2">
             Generalfullmakt för privatperson
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
           </Link>

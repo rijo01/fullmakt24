@@ -22,7 +22,7 @@
   },
   "schema": { "faqSchema": true, "howToSchema": true, "breadcrumbSchema": true },
   "internalLinks": [
-    {"text": "Fullmakt för sjukvård", "href": "/mallar/vard-omsorg/fullmakt-sjukvard"},
+    {"text": "Fullmakt för sjukvård och behandling", "href": "/mallar/vard-omsorg/fullmakt-sjukvard-behandling"},
     {"text": "Fullmakt för barnets sjukvård", "href": "/mallar/foraldrar-barn/fullmakt-barns-sjukvard"},
     {"text": "Fullmakt för hemtjänst", "href": "/mallar/vard-omsorg/fullmakt-hemtjanst"}
   ],

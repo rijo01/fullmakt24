@@ -88,17 +88,17 @@ export interface Category {
   icon: string;
   description: string;
   color: string;
+  /** Antal mallar i kategorin, räknat ur templates nedan. */
   templateCount: number;
 }
 
-export const categories: Category[] = [
+const categoryData: Omit<Category, 'templateCount'>[] = [
   {
     slug: 'foraldrar-barn',
     name: 'Föräldrar & Barn',
     icon: '👨‍👩‍👧‍👦',
     description: 'Fullmakter och medgivanden för resor, skola, vård och andra situationer som rör barn och föräldrar.',
     color: '#4F46E5',
-    templateCount: 20,
   },
   {
     slug: 'resa-transport',
@@ -106,7 +106,6 @@ export const categories: Category[] = [
     icon: '✈️',
     description: 'Resefullmakter, fordonsfullmakter och transportrelaterade dokument.',
     color: '#0891B2',
-    templateCount: 15,
   },
   {
     slug: 'vard-omsorg',
@@ -114,7 +113,6 @@ export const categories: Category[] = [
     icon: '🏥',
     description: 'Fullmakter för sjukvård, hemtjänst, apotek och övrig omsorg.',
     color: '#DC2626',
-    templateCount: 15,
   },
   {
     slug: 'ekonomi-myndigheter',
@@ -122,7 +120,6 @@ export const categories: Category[] = [
     icon: '💼',
     description: 'Bank-, skatte- och myndighetsfullmakter för privatpersoner och företag.',
     color: '#059669',
-    templateCount: 20,
   },
   {
     slug: 'boende-vardag',
@@ -130,7 +127,6 @@ export const categories: Category[] = [
     icon: '🏠',
     description: 'Fullmakter för bostadsaffärer, hyresärenden och vardagliga behov.',
     color: '#D97706',
-    templateCount: 15,
   },
   {
     slug: 'forening-skola',
@@ -138,7 +134,6 @@ export const categories: Category[] = [
     icon: '⚽',
     description: 'Fullmakter och medgivanden för föreningsliv, skola och fritidsaktiviteter.',
     color: '#7C3AED',
-    templateCount: 15,
   },
   {
     slug: 'djur-husdjur',
@@ -146,7 +141,6 @@ export const categories: Category[] = [
     icon: '🐾',
     description: 'Fullmakter för veterinärvård, djurpassning och husdjursrelaterade ärenden.',
     color: '#BE185D',
-    templateCount: 8,
   },
   {
     slug: 'seniorer-omsorg',
@@ -154,7 +148,6 @@ export const categories: Category[] = [
     icon: '👴',
     description: 'Fullmakter anpassade för äldre – digitala tjänster, bank och vård.',
     color: '#92400E',
-    templateCount: 8,
   },
   {
     slug: 'digitalt-dodsbo',
@@ -162,7 +155,6 @@ export const categories: Category[] = [
     icon: '💻',
     description: 'Fullmakter för digitala tillgångar, dödsboförvaltning och digitalt arv.',
     color: '#475569',
-    templateCount: 8,
   },
 ];
 
@@ -306,7 +298,6 @@ function generateTemplates(): TemplateInput[] {
 
   // === VÅRD & OMSORG (36-50) ===
   const vardTemplates: Partial<TemplateInput>[] = [
-    { id: 36, slug: 'fullmakt-sjukvard', name: 'Fullmakt för sjukvård', description: 'Fullmakt att företräda person i sjukvårdskontakter.' },
     { id: 37, slug: 'fullmakt-apotek', name: 'Fullmakt för apotek', description: 'Fullmakt att hämta ut recept åt annan person.' },
     { id: 38, slug: 'fullmakt-hemtjanst', name: 'Fullmakt för hemtjänst', description: 'Fullmakt att ansöka om eller hantera hemtjänst.' },
     { id: 39, slug: 'fullmakt-tandvard', name: 'Fullmakt för tandvård', description: 'Fullmakt att boka och hantera tandvårdsärenden.' },
@@ -349,17 +340,14 @@ function generateTemplates(): TemplateInput[] {
   const ekonomiTemplates: Partial<TemplateInput>[] = [
     { id: 51, slug: 'fullmakt-bank', name: 'Fullmakt för bankärenden', description: 'Generell fullmakt för bankärenden.' },
     { id: 52, slug: 'fullmakt-skatteverket', name: 'Fullmakt för Skatteverket', description: 'Fullmakt att företräda hos Skatteverket.' },
-    { id: 53, slug: 'fullmakt-deklaration', name: 'Fullmakt för deklaration', description: 'Fullmakt att lämna in deklaration åt annan.' },
     { id: 54, slug: 'fullmakt-bolagsverket', name: 'Fullmakt för Bolagsverket', description: 'Fullmakt för ärenden hos Bolagsverket.' },
     { id: 55, slug: 'fullmakt-forsakring', name: 'Fullmakt för försäkringsärenden', description: 'Fullmakt att hantera försäkringar åt annan.' },
     { id: 56, slug: 'fullmakt-inkasso', name: 'Fullmakt gentemot inkassobolag', description: 'Fullmakt att företräda i inkassoärenden.' },
     { id: 57, slug: 'fullmakt-kronofogden', name: 'Fullmakt för Kronofogden', description: 'Fullmakt att företräda hos Kronofogden.' },
-    { id: 58, slug: 'fullmakt-pension', name: 'Fullmakt för pensionsärenden', description: 'Fullmakt att hantera pensionsärenden.' },
     { id: 59, slug: 'fullmakt-arbetsformedlingen', name: 'Fullmakt för Arbetsförmedlingen', description: 'Fullmakt att företräda hos Arbetsförmedlingen.' },
     { id: 60, slug: 'fullmakt-bouppteckning', name: 'Fullmakt för bouppteckning', description: 'Fullmakt att företräda vid bouppteckning.' },
     { id: 61, slug: 'fullmakt-kontoutdrag', name: 'Fullmakt för kontoutdrag', description: 'Fullmakt att hämta kontoutdrag.' },
     { id: 62, slug: 'fullmakt-lan-kredit', name: 'Fullmakt för lån och kredit', description: 'Fullmakt att företräda i lån- och kreditärenden.' },
-    { id: 63, slug: 'generell-fullmakt', name: 'Generell fullmakt', description: 'Generell fullmakt utan begränsning till specifikt ärende.' },
     { id: 64, slug: 'begransad-fullmakt', name: 'Begränsad fullmakt', description: 'Fullmakt begränsad till specifikt ärende eller tid.' },
     { id: 65, slug: 'fullmakt-arvsarende', name: 'Fullmakt för arvsärende', description: 'Fullmakt att hantera arvsärenden.' },
     { id: 66, slug: 'fullmakt-migrationsverket', name: 'Fullmakt för Migrationsverket', description: 'Fullmakt att företräda hos Migrationsverket.' },
@@ -396,12 +384,10 @@ function generateTemplates(): TemplateInput[] {
   // === BOENDE & VARDAG (71-85) ===
   const boendeTemplates: Partial<TemplateInput>[] = [
     { id: 71, slug: 'fullmakt-bostadskop', name: 'Fullmakt för bostadsköp', description: 'Fullmakt att köpa bostad för annans räkning.' },
-    { id: 72, slug: 'fullmakt-bostadsforening', name: 'Fullmakt för bostadsförening', description: 'Fullmakt att företräda vid bostadsföreningsstämma.' },
     { id: 73, slug: 'fullmakt-hyreskontrakt', name: 'Fullmakt för hyreskontrakt', description: 'Fullmakt att teckna hyreskontrakt.' },
     { id: 74, slug: 'fullmakt-elbolag', name: 'Fullmakt för elbolag', description: 'Fullmakt att hantera elavtal åt annan.' },
     { id: 75, slug: 'fullmakt-bredbandsleverantor', name: 'Fullmakt för bredbandsleverantör', description: 'Fullmakt att hantera bredbandsabonnemang.' },
     { id: 76, slug: 'fullmakt-paket-post', name: 'Fullmakt för paket och post', description: 'Fullmakt att hämta ut paket och post.' },
-    { id: 77, slug: 'fullmakt-lagenhetsbyte', name: 'Fullmakt vid lägenhetsbyte', description: 'Fullmakt att genomföra lägenhetsbyte.' },
     { id: 78, slug: 'fullmakt-forsakring-boende', name: 'Fullmakt för boendeförsäkring', description: 'Fullmakt att teckna hemförsäkring.' },
     { id: 79, slug: 'fullmakt-renovering', name: 'Fullmakt för renovering', description: 'Fullmakt att godkänna renoveringsarbeten.' },
     { id: 80, slug: 'fullmakt-andrahandsuthyrning', name: 'Fullmakt för andrahandsuthyrning', description: 'Fullmakt att hyra ut bostad i andra hand.' },
@@ -585,14 +571,16 @@ function generateTemplates(): TemplateInput[] {
 
 
 
-  // Fullmakt för överlåtelse eller byte av hyreslägenhet. Sluggen är kvar från
-  // den tidigare mallen "försäljning av lägenhet" (betalda köp och länkar).
+  // Fullmakt för överlåtelse eller byte av hyreslägenhet. Slug sedan 2026-12;
+  // fullmakt-hyreslagenh-forsalj-2026, fullmakt-hyresratt-overlatelse-2026 och
+  // fullmakt-lagenhetsbyte är sammanslagna hit (data/slug-alias.json).
   // En hyresrätt kan inte säljas: överlåtelse kräver hyresvärdens samtycke eller
   // hyresnämndens tillstånd (12 kap. 32–35 §§ jordabalken), och ersättning för
-  // överlåtelsen är straffbar (12 kap. 65 §). Kontrollerat på riksdagen.se 2026-11-07.
+  // överlåtelsen är straffbar (12 kap. 65 §). Kontrollerat på riksdagen.se 2026-11-07 och
+  // 2026-12-06 (lagtext t.o.m. SFS 2026:1498).
   templates.push({
     id: 128,
-    slug: 'fullmakt-hyreslagenh-forsalj-2026',
+    slug: 'fullmakt-hyresratt-overlatelse',
     name: 'Fullmakt för överlåtelse eller byte av hyreslägenhet',
     category: 'Boende & Vardag',
     categorySlug: 'boende-vardag',
@@ -611,52 +599,22 @@ function generateTemplates(): TemplateInput[] {
       { id: 'giltighetstid', label: 'Fullmaktens giltighetstid', type: 'select', options: ['3 månader', '6 månader', '1 år', 'Tills överlåtelsen eller bytet är genomfört'], required: true, group: 'detaljer' },
     ],
     faq: [
-      { q: 'Kan man sälja en hyresrätt?', a: 'Nej. Den som begär, avtalar om eller tar emot särskild ersättning för att överlåta hyresrätten till en bostadslägenhet kan dömas till fängelse i högst två år, och ett avtalsvillkor om sådan ersättning är ogiltigt (12 kap. 65 § jordabalken). Även den som betalar kan dömas (65 b §). Det som går är att överlåta hyresrätten med hyresvärdens samtycke eller hyresnämndens tillstånd.' },
-      { q: 'När får jag överlåta min hyresrätt?', a: 'Med hyresvärdens samtycke (12 kap. 32 § jordabalken). Utan samtycke kan hyresnämnden ge tillstånd till överlåtelse till en närstående som varaktigt bor med dig, om du själv inte ska använda lägenheten (34 §), och till byte mot en annan bostadslägenhet om du har beaktansvärda skäl och bytet kan ske utan påtaglig olägenhet för hyresvärden (35 §).' },
+      { q: 'Kan man sälja en hyresrätt?', a: 'Nej. Den som begär, avtalar om eller tar emot särskild ersättning för att överlåta hyresrätten till en bostadslägenhet kan dömas till fängelse i högst två år, vid grovt brott i högst fyra år, och ett avtalsvillkor om sådan ersättning är ogiltigt (12 kap. 65 § jordabalken). Även den som betalar kan dömas (65 b §). Det som går är att överlåta hyresrätten med hyresvärdens samtycke eller hyresnämndens tillstånd.' },
+      { q: 'När får jag överlåta min hyresrätt?', a: 'Med hyresvärdens samtycke (12 kap. 32 § jordabalken). Utan samtycke kan hyresnämnden ge tillstånd till överlåtelse till en närstående som varaktigt bor med dig, om du själv inte ska använda lägenheten och hyresvärden skäligen kan nöja sig med förändringen (34 §), och till byte mot en annan bostadslägenhet om du har beaktansvärda skäl och bytet kan ske utan påtaglig olägenhet för hyresvärden (35 §). Har du eller den du byter med bott i sin lägenhet kortare tid än ett år krävs synnerliga skäl för bytet.' },
       { q: 'Vad får ombudet göra?', a: 'Begära hyresvärdens samtycke, ansöka om tillstånd hos hyresnämnden och företräda dig där, och underteckna överlåtelse- eller bytesavtalet. Ombudet får inte begära, avtala om eller ta emot någon ersättning för överlåtelsen.' },
       { q: 'Vad händer om hyresvärden säger nej?', a: 'Vid byte och vid överlåtelse till en närstående som bor med dig kan du ansöka om tillstånd hos hyresnämnden. Vägrar hyresvärden samtycke utan skälig anledning, eller lämnar inget besked inom tre veckor, får du säga upp hyresavtalet (12 kap. 32 § andra stycket jordabalken).' },
-      { q: 'Gäller mallen för bostadsrätt?', a: 'Nej. Mallen gäller hyreslägenheter. För att sälja en bostadsrätt behövs en säljfullmakt, till exempel Fullmakt för bostadsförsäljning.' },
+      { q: 'Gäller mallen för bostadsrätt?', a: 'Nej. Mallen gäller hyreslägenheter. Ska du sälja en bostadsrätt behövs en säljfullmakt: läs [Fullmakt för att sälja bostadsrätt](https://fullmakt24.se/fullmakt-salja-bostadsratt).' },
     ],
-    relatedIds: [77, 131, 80],
+    relatedIds: [80, 73],
     legalInfo: 'Fullmakten bygger på fullmaktsreglerna i avtalslagen (1915:218) 2 kap. Överlåtelse av hyresrätt kräver hyresvärdens samtycke eller hyresnämndens tillstånd (12 kap. 32–35 §§ jordabalken (1970:994)). Ersättning för överlåtelse av hyresrätt är förbjuden (12 kap. 65 §).',
     keywords: ['fullmakt överlåtelse hyresrätt', 'fullmakt lägenhetsbyte', 'fullmakt byte hyreslägenhet', 'fullmakt hyresnämnden'],
   } as TemplateInput);
 
-  // Bankfullmakt 2026
-  templates.push({
-    id: 129,
-    slug: 'fullmakt-bankkonto-uttag-2026',
-    name: 'Fullmakt för bankkonto och uttag',
-    category: 'Ekonomi & Myndigheter',
-    categorySlug: 'ekonomi-myndigheter',
-    description: 'Fullmakt för annan person att utföra banktransaktioner, ta ut pengar och hantera ditt konto.',
-    longDescription: 'En bankfullmakt ger din utvalda person rätt att sköta dina bankärenden – ta ut pengar, göra betalningar, kontrollera saldo och kommunicera med banken. Varje bank har egna regler för hur bankfullmakter ska vara utformade – vissa kräver en blankett i bankens eget format. Denna mall ger en juridisk grund som komplement.',
-    fields: [
-      { id: 'fullmaktsgivare_namn', label: 'Fullmaktsgivarens fullständiga namn', type: 'text', placeholder: 'Anna Svensson', required: true, group: 'givare' },
-      { id: 'fullmaktsgivare_pnr', label: 'Personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'givare' },
-      { id: 'bank', label: 'Bank och kontonummer', type: 'text', placeholder: 'T.ex. Swedbank, konto 8123-1234567', required: true, group: 'givare' },
-      { id: 'fullmaktshavare_namn', label: 'Fullmaktshavarens fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
-      { id: 'fullmaktshavare_pnr', label: 'Personnummer (fullmaktshavare)', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
-      { id: 'befoggenheter', label: 'Befogenheter', type: 'select', options: ['Uttag och insättningar', 'Betalningar och överföringar', 'Kontroll av saldo och transaktioner', 'Alla ovanstående'], required: true, group: 'detaljer' },
-      { id: 'maxbelopp', label: 'Max belopp per transaktion (kr)', type: 'text', placeholder: 'T.ex. 10 000, eller "Obegränsat"', required: false, group: 'detaljer' },
-      { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['1 månad', '3 månader', '6 månader', '1 år', 'Tillsvidare'], required: true, group: 'detaljer' },
-    ],
-    faq: [
-      { q: 'Accepterar banker denna fullmakt?', a: 'De flesta svenska banker accepterar externa bankfullmakter men kan kräva kompletterande dokument eller en intern bankblankett. Kontakta alltid banken i förväg och fråga vad de kräver.' },
-      { q: 'Kan fullmaktshavaren ta ut hur mycket som helst?', a: 'Ange ett maxbelopp per transaktion om du vill begränsa dispositionsrätten. Utan begränsning kan fullmaktshavaren i princip hantera hela kontot.' },
-      { q: 'Kan jag ge bankfullmakt till ett barn?', a: 'Fullmaktshavaren måste vara myndig (18+) för att ha rättskapacitet att agera som ombud. Omyndiga kan inte vara fullmaktshavare.' },
-      { q: 'Hur återkallar jag en bankfullmakt?', a: 'Meddela banken skriftligen och meddela fullmaktshavaren. Banken upphör att respektera fullmakten omedelbart. Be om bekräftelse från banken att fullmakten är återkallad.' },
-      { q: 'Gäller bankfullmakten vid dödsfall?', a: 'Nej. En fullmakt upphör alltid vid fullmaktsgivarens dödsfall. Dödsboet hanteras sedan av dödsbodelägarna eller en boutredningsman.' },
-    ],
-    relatedIds: [126, 127, 128],
-    legalInfo: 'Komplement till bankens egna blanketter. Varje bank har egna krav – kontakta banken i förväg.',
-    keywords: ['bankfullmakt', 'fullmakt bank', 'uttag fullmakt', 'kontohantering fullmakt'],
-  } as TemplateInput);
 
   // Fordonsfullmakt 2026
   templates.push({
     id: 130,
-    slug: 'fullmakt-fordon-forsaljning-2026',
+    slug: 'fullmakt-fordon-forsaljning',
     name: 'Fullmakt för fordonsförsäljning',
     category: 'Resa & Transport',
     categorySlug: 'resa-transport',
@@ -687,8 +645,8 @@ function generateTemplates(): TemplateInput[] {
   // Framtidsfullmakt 2026
   templates.push({
     id: 125,
-    slug: 'framtidsfullmakt-komplett-2026',
-    name: 'Framtidsfullmakt 2026 – komplett mall',
+    slug: 'framtidsfullmakt-komplett',
+    name: 'Framtidsfullmakt – komplett mall',
     category: 'Seniorer & Omsorg',
     categorySlug: 'seniorer-omsorg',
     description: 'Framtidsfullmakt enligt lag (2017:310) som gäller om du varaktigt inte längre kan sköta dina angelägenheter. Omfattar de ekonomiska och personliga angelägenheter du själv anger.',
@@ -743,7 +701,7 @@ function generateTemplates(): TemplateInput[] {
   // Generalfullmakt 2026
   templates.push({
     id: 126,
-    slug: 'generalfullmakt-privatperson-2026',
+    slug: 'generalfullmakt-privatperson',
     name: 'Generalfullmakt för privatperson',
     category: 'Ekonomi & Myndigheter',
     categorySlug: 'ekonomi-myndigheter',
@@ -774,7 +732,7 @@ function generateTemplates(): TemplateInput[] {
   // Dödsbo-fullmakt 2026
   templates.push({
     id: 127,
-    slug: 'dodsbo-fullmakt-arvinge-2026',
+    slug: 'dodsbo-fullmakt-arvinge',
     name: 'Dödsbo – fullmakt för arvinge',
     category: 'Digitalt & Dödsbo',
     categorySlug: 'digitalt-dodsbo',
@@ -809,34 +767,7 @@ function generateTemplates(): TemplateInput[] {
 
   // === TILLAGDA 2026-05-06 ===
   templates.push({
-    id: 131, slug: 'fullmakt-hyresratt-overlatelse-2026',
-    name: 'Fullmakt hyresrätt överlåtelse',
-    category: 'Boende & Vardag', categorySlug: 'boende-vardag',
-    description: 'Fullmakt för att ansöka om byte eller överlåtelse av hyresrätt hos hyresvärden.',
-    longDescription: 'Ger ditt ombud rätt att ansöka om andrahandsuthyrning, lägenhetsbyte och överlåtelse. Hyresvärden kommuniceras via ombudet.',
-    fields: [
-      { id: 'fullmaktsgivare_namn', label: 'Hyresgaestens fullständiga namn', type: 'text', placeholder: 'Anna Svensson', required: true, group: 'givare' },
-      { id: 'fullmaktsgivare_pnr', label: 'Personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'givare' },
-      { id: 'lagenhet', label: 'Lägenhetens adress', type: 'address', placeholder: 'Gatuadress, våning', required: true, group: 'givare' },
-      { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
-      { id: 'ombud_pnr', label: 'Personnummer (ombudet)', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
-      { id: 'uppdrag', label: 'Uppdragets art', type: 'select', options: ['Ansökan om andrahandsuthyrning', 'Ansökan om lägenhetsbyte', 'Överlåtelse till närstående', 'Alla hyresrättsärenden'], required: true, group: 'detaljer' },
-      { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['3 månader', '6 månader', '1 år', 'Tillsvidare'], required: true, group: 'detaljer' },
-    ],
-    faq: [
-      { q: 'Kan man ge fullmakt att ansöka om andrahandsuthyrning?', a: 'Ja. Ombudet kan ansöka och kommunicera med hyresvärden. Vissa hyresvärdar kräver egna blanketter – kontrollera i förväg.' },
-      { q: 'Godtar hyresvärden en fullmakt?', a: 'Det avgör hyresvärden, och vissa har egna krav. Kontakta alltid hyresvärden först.' },
-      { q: 'Kan ombudet skriva under ett hyreskontrakt?', a: 'Ja, om fullmakten specificerar detta. Ange att ombudet får underteckna hyresrelaterade handlingar.' },
-      { q: 'Måste fullmakten bevittnas?', a: 'Rekommenderas men är inte lagkrav. Några hyresvärdar kan kräva det – fråga i förväg.' },
-      { q: 'Vad händer om hyresvärden nekar trots fullmakt?', a: 'Fullmakten ger representationsrätt, inte rätt att få ansökan bifören. Vid felaktigt avslag: vänd dig till Hyresnämnden.' },
-    ],
-    relatedIds: [128, 130],
-    legalInfo: 'Hyreslagen (12 kap. jordabalken (1970:994)) reglerar hyresgästens rättigheter.',
-    keywords: ['fullmakt hyresrätt', 'lägenhetsbyte fullmakt', 'andrahandsuthyrning fullmakt'],
-  } as TemplateInput);
-
-  templates.push({
-    id: 132, slug: 'fullmakt-sjukvard-behandling-2026',
+    id: 132, slug: 'fullmakt-sjukvard-behandling',
     name: 'Fullmakt för sjukvård och behandling',
     category: 'Vård & Omsorg', categorySlug: 'vard-omsorg',
     description: 'Fullmakt för närstående att företräda dig vid sjukvårdskontakter, hämta ut medicin och ta del av journaler.',
@@ -847,7 +778,7 @@ function generateTemplates(): TemplateInput[] {
       { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
       { id: 'ombud_pnr', label: 'Personnummer (ombudet)', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
       { id: 'ombud_relation', label: 'Relation till patienten', type: 'text', placeholder: 'T.ex. make/maka, barn', required: true, group: 'havare' },
-      { id: 'befogenheter', label: 'Befögenheter', type: 'select', options: ['Boka och avboka vårdtider', 'Hämta ut medicin på apotek', 'Ta del av journalanteckningar', 'Kommunicera med vårdpersonal', 'Alla ovanstående'], required: true, group: 'detaljer' },
+      { id: 'befogenheter', label: 'Befogenheter', type: 'select', options: ['Boka och avboka vårdtider', 'Hämta ut medicin på apotek', 'Ta del av journalanteckningar', 'Kommunicera med vårdpersonal', 'Alla ovanstående'], required: true, group: 'detaljer' },
       { id: 'vardgivare', label: 'Vårdgivare (om specifik)', type: 'text', placeholder: 'T.ex. Karolinska Vårdcentral', required: false, group: 'detaljer' },
       { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['1 månad', '3 månader', '6 månader', '1 år', 'Tillsvidare'], required: true, group: 'detaljer' },
     ],
@@ -864,8 +795,8 @@ function generateTemplates(): TemplateInput[] {
   } as TemplateInput);
 
   templates.push({
-    id: 133, slug: 'medgivande-barn-ensamresa-flyg-2026',
-    name: 'Medgivande barn ensam flyresa',
+    id: 133, slug: 'medgivande-barn-ensamresa-flyg',
+    name: 'Medgivande barn ensam flygresa',
     category: 'Föräldrar & Barn', categorySlug: 'foraldrar-barn',
     description: 'Medgivande för minderarigt barn att flyga ensamt. Specificerar flygbolag, ruttinformation och nödkontakt.',
     longDescription: 'Vårdnadshavarens skriftliga medgivande när ett barn reser ensamt. Varje flygbolag har egna regler och ofta en egen blankett för barn som reser ensamma, så kontrollera med flygbolaget före bokning.',
@@ -895,9 +826,11 @@ function generateTemplates(): TemplateInput[] {
 
   // Pensionsärenden fullmakt 2026
   templates.push({
-    id: 134, slug: 'fullmakt-pensionsarenden-2026',
+    // Adressen fullmakt-pension (id 58) med innehåll och fält från den tidigare
+    // mallen fullmakt-pensionsarenden-2026 (sammanslagen 2026-12, data/slug-alias.json).
+    id: 58, slug: 'fullmakt-pension',
     name: 'Fullmakt för pensionsärenden',
-    category: 'Seniorer & Omsorg', categorySlug: 'seniorer-omsorg',
+    category: 'Ekonomi, Bank & Myndigheter', categorySlug: 'ekonomi-myndigheter',
     description: 'Fullmakt för att hantera pensionsärenden hos Försäkringskassan, Pensionsmyndigheten och tjänstefond.',
     longDescription: 'Ger ditt ombud rätt att kommunicera med Pensionsmyndigheten, Försäkringskassan och din tjänstepensionsleverantör. Används av äldre som behöver hjälp att navigera pensionssystemet, eller av personer som är sjuka eller bor utomlands.',
     fields: [
@@ -906,24 +839,24 @@ function generateTemplates(): TemplateInput[] {
       { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
       { id: 'ombud_pnr', label: 'Personnummer (ombudet)', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
       { id: 'myndigheter', label: 'Berörda myndigheter/företag', type: 'select', options: ['Pensionsmyndigheten', 'Försäkringskassan', 'Tjänstepensionsleverantör', 'Alla ovanstående'], required: true, group: 'detaljer' },
-      { id: 'befogenheter', label: 'Befögenheter', type: 'select', options: ['Begära information och kontoutdrag', 'Göra ändringar i pensionsuttag', 'Ansöka om ersättningar', 'Alla ovanstående'], required: true, group: 'detaljer' },
+      { id: 'befogenheter', label: 'Befogenheter', type: 'select', options: ['Begära information och kontoutdrag', 'Göra ändringar i pensionsuttag', 'Ansöka om ersättningar', 'Alla ovanstående'], required: true, group: 'detaljer' },
       { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['6 månader', '1 år', '2 år', 'Tillsvidare'], required: true, group: 'detaljer' },
     ],
     faq: [
       { q: 'Godtar Pensionsmyndigheten en fullmakt?', a: 'Det avgör Pensionsmyndigheten, som kan ha egna blanketter. Kontakta dem i förväg för att få veta vad de kräver.' },
-      { q: 'Kan ombudet ändra mina pensionsuttag?', a: 'Bara om det anges i fullmakten. Specificera tydligt vilka befögenheter ombudet har – informationsätkomst eller även rätt att göra ändringar.' },
-      { q: 'Kan jag ge fullmakt för tjänstepension?', a: 'Ja, varje tjänstepensionsleverantör (AMF, SPP, Alecta etc.) hanterar fullmakter. Kontakta din leverantör för deras specifika krav.' },
-      { q: 'Måste fullmakten bevittnas för pensionsärenden?', a: 'Rekommenderas men krävs inte alltid. Pensionsmyndigheten kan kräva legalisering vid större ändringar. Fråga myndigheten i förväg.' },
+      { q: 'Kan ombudet ändra mina pensionsuttag?', a: 'Bara om det anges i fullmakten. Specificera tydligt vilka befogenheter ombudet har – informationsåtkomst eller även rätt att göra ändringar.' },
+      { q: 'Kan jag ge fullmakt för tjänstepension?', a: 'Det avgör respektive tjänstepensionsbolag. Kontakta bolaget och fråga vad de kräver.' },
+      { q: 'Måste fullmakten bevittnas för pensionsärenden?', a: 'Det beror på mottagaren. Fråga Pensionsmyndigheten eller pensionsbolaget i förväg vad de kräver.' },
       { q: 'Vad gör jag om Pensionsmyndigheten nekar ombudet?', a: 'Kontakta Pensionsmyndigheten direkt och fråga vad de kräver. De kan ha en intern blankett som komplement till fullmakten.' },
     ],
     relatedIds: [125, 126],
-    legalInfo: 'Pensionsmyndigheten och Försäkringskassan kan ha specifika krav. Kontakta respektive myndighet.',
+    legalInfo: 'Fullmakten bygger på fullmaktsreglerna i avtalslagen (1915:218) 2 kap. Pensionsmyndigheten och pensionsbolagen kan ha egna krav och blanketter. Kontakta dem i förväg.',
     keywords: ['pensionsfullmakt', 'fullmakt pensionsmyndigheten', 'fullmakt försäkringskassan'],
   } as TemplateInput);
 
   // BRF-stämmefullmakt 2026
   templates.push({
-    id: 135, slug: 'fullmakt-bostadsratt-stamma-2026',
+    id: 135, slug: 'fullmakt-bostadsratt-stamma',
     name: 'Fullmakt till BRF-stämma',
     category: 'Boende & Vardag', categorySlug: 'boende-vardag',
     description: 'Fullmakt för en representant att rösta och agera på bostadsrättsföreningens årliga eller extra stämma.',
@@ -944,6 +877,7 @@ function generateTemplates(): TemplateInput[] {
       { q: 'Måste fullmakten visas upp på stämman?', a: 'Ja, alltid. Ta med originalet eller en bevittnad kopia. Styrelsen/mötesordföranden kan kräva att se det.' },
       { q: 'Kan ombudet rösta hur det vill?', a: 'Ja, om du inte specificerat hur. Du kan ange röstningsinstruktioner i fullmakten (t.ex. "rösta ja på alla förslag" eller "rösta nej till årsbudgeten").' },
       { q: 'Vad händer om fullmakten inte godkänns av styrelsen?', a: 'Om styrelsen anser att fullmakten är ogiltigt utställd (fel person, fel form) kan de neka ombudet att delta. Överklaga mötesbeslutet via styrelsen eller hänskjut till hyresnämnden.' },
+      { q: 'Hur länge gäller en stämmofullmakt?', a: 'Fullmakten ska vara skriftlig, daterad och undertecknad av medlemmen, och den gäller högst ett år från utfärdandet (6 kap. 4 § lagen (2018:672) om ekonomiska föreningar, som gäller för bostadsrättsföreningar enligt 9 kap. 14 § bostadsrättslagen (1991:614)). Datera därför alltid fullmakten.' },
     ],
     relatedIds: [126, 131],
     legalInfo: 'Bostadsrättslagen (1991:614) 9 kap. 14 § reglerar rätten att använda ombud vid föreningsstämma.',
@@ -952,7 +886,7 @@ function generateTemplates(): TemplateInput[] {
 
   // Skatteverket fullmakt 2026
   templates.push({
-    id: 136, slug: 'fullmakt-skatt-deklaration-2026',
+    id: 136, slug: 'fullmakt-skatt-deklaration',
     name: 'Fullmakt för skatt och deklaration',
     category: 'Ekonomi & Myndigheter', categorySlug: 'ekonomi-myndigheter',
     description: 'Fullmakt för ombud att hantera dina skattedeklarationer, ändra uppgifter och kommunicera med Skatteverket.',
@@ -962,7 +896,7 @@ function generateTemplates(): TemplateInput[] {
       { id: 'fullmaktsgivare_pnr', label: 'Personnummer / Organisationsnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'givare' },
       { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Redovisningskonsult AB', required: true, group: 'havare' },
       { id: 'ombud_pnr', label: 'Ombudets personnummer/orgnr', type: 'text', placeholder: 'ÅÅMMDD-XXXX eller XXXXXX-XXXX', required: true, group: 'havare' },
-      { id: 'befogenheter', label: 'Befögenheter', type: 'select', options: ['Kommunicera med Skatteverket', 'Lämna och ändra deklaration', 'Överklaga Skatteverkets beslut', 'Alla ovanstående'], required: true, group: 'detaljer' },
+      { id: 'befogenheter', label: 'Befogenheter', type: 'select', options: ['Kommunicera med Skatteverket', 'Lämna och ändra deklaration', 'Överklaga Skatteverkets beslut', 'Alla ovanstående'], required: true, group: 'detaljer' },
       { id: 'arstal', label: 'Taxeringsår', type: 'text', placeholder: 'T.ex. 2025 och 2026, eller Alla år', required: true, group: 'detaljer' },
       { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['1 år', '2 år', '3 år', 'Tillsvidare'], required: true, group: 'detaljer' },
     ],
@@ -2916,38 +2850,6 @@ function generateTemplates(): TemplateInput[] {
     keywords: ["fullmakt EPA-traktor", "A-traktor fullmakt", "EPA-traktor ägarbyte"],
   } as TemplateInput);
 
-  // Fullmakt båtregistrering 2026
-  templates.push({
-    id: 197,
-    slug: 'fullmakt-bat-registrering-2026',
-    name: "Fullmakt båtregistrering 2026",
-    category: "Resa & Transport",
-    categorySlug: 'resa-transport',
-    description: "Fullmakt för registrering av båt hos Transportstyrelsen.",
-    longDescription: "Ger ombudet rätt att registrera båt eller anmäla ägarbyte i båtregistret. Krävs för båtar över 5 m längd.",
-    fields: [
-      { id: 'agare_namn', label: 'Fordonsägarens namn', type: 'text', placeholder: 'Anna Svensson', required: true, group: 'givare' },
-      { id: 'agare_pnr', label: 'Personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'givare' },
-      { id: 'regnr', label: 'Registreringsnummer', type: 'text', placeholder: 'ABC 123', required: true, group: 'detaljer' },
-      { id: 'fordon_beskrivning', label: 'Fordonsmodell och årsmodell', type: 'text', placeholder: 'T.ex. Volvo XC60 2020', required: true, group: 'detaljer' },
-      { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
-      { id: 'ombud_pnr', label: 'Ombudets personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
-      { id: 'uppdrag', label: 'Uppdragets art', type: 'select', options: ['Försäljning och ägarbyte', 'Registrering', 'Avregistrering', 'Besiktning', 'Alla fordonsärenden'], required: true, group: 'detaljer' },
-      { id: 'min_pris', label: 'Lägsta pris vid försäljning (om relevant)', type: 'text', placeholder: 'T.ex. 75 000 kr', required: false, group: 'detaljer' },
-      { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['1 månad', '3 månader', '6 månader', '1 år', 'Tills uppdrag slutfört'], required: true, group: 'detaljer' },
-    ],
-    faq: [
-      { q: "Var anmäls ägarbyte?", a: "Hos Transportstyrelsen via deras e-tjänst eller via post. Ägarbyte ska anmälas inom 10 dagar från övergången." },
-      { q: "Behöver fordonsfullmakten bevittnas?", a: "Inte enligt lag, men det rekommenderas. Köparen och Transportstyrelsen kan kräva det." },
-      { q: "Kan ombudet sälja fordonet under marknadsvärde?", a: "Bara om du tillåter det. Ange ett minimipris i fullmakten för att skydda dig." },
-      { q: "Vad behövs vid besiktning?", a: "Fullmakten i original, ombudets ID-handling samt fordonets registreringsbevis del 2." },
-      { q: "Gäller fullmakten för export utomlands?", a: "Vid export krävs ofta separat exportfullmakt och tullhandlingar. Kontakta Transportstyrelsen och Tullverket." },
-    ],
-    relatedIds: [193, 195, 194],
-    legalInfo: "Lag (1979:377) om registrering av båtar.",
-    keywords: ["fullmakt båt", "båtregistrering 2026", "båt ägarbyte"],
-  } as TemplateInput);
-
   // Fullmakt ATV
   templates.push({
     id: 198,
@@ -4188,7 +4090,7 @@ function generateTemplates(): TemplateInput[] {
 
   // Fullmakt för arbetsgivarintyg och löneinformation
   templates.push({
-    id: 237, slug: 'fullmakt-arbetsgivarintyg-lon-2026',
+    id: 237, slug: 'fullmakt-arbetsgivarintyg-lon',
     name: 'Fullmakt för arbetsgivarintyg och löneinformation',
     category: 'Ekonomi & Myndigheter', categorySlug: 'ekonomi-myndigheter',
     description: 'Ger ombud rätt att hämta arbetsgivarintyg, lönespecifikationer och anställningsuppgifter från arbetsgivaren.',
@@ -4218,7 +4120,7 @@ function generateTemplates(): TemplateInput[] {
 
   // Fullmakt för försäkringsskadeanmälan
   templates.push({
-    id: 238, slug: 'fullmakt-forsakring-skadesanmalan-2026',
+    id: 238, slug: 'fullmakt-forsakring-skadesanmalan',
     name: 'Fullmakt för försäkringsskadeanmälan',
     category: 'Ekonomi & Myndigheter', categorySlug: 'ekonomi-myndigheter',
     description: 'Ger ombud rätt att anmäla skada, följa upp ärendet och ta emot ersättning från försäkringsbolag.',
@@ -4231,7 +4133,7 @@ function generateTemplates(): TemplateInput[] {
       { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
       { id: 'ombud_pnr', label: 'Personnummer (ombudet)', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
       { id: 'forsakringstyp', label: 'Typ av försäkring', type: 'select', options: ['Bilförsäkring', 'Hemförsäkring', 'Olycksfallsförsäkring', 'Alla försäkringar'], required: true, group: 'detaljer' },
-      { id: 'befogenheter', label: 'Befögenheter', type: 'select', options: ['Anmäla skada', 'Följa upp skadeärende', 'Ta emot ersättning', 'Alla ovanstående'], required: true, group: 'detaljer' },
+      { id: 'befogenheter', label: 'Befogenheter', type: 'select', options: ['Anmäla skada', 'Följa upp skadeärende', 'Ta emot ersättning', 'Alla ovanstående'], required: true, group: 'detaljer' },
       { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['3 månader', '6 månader', '1 år', 'Tillsvidare'], required: true, group: 'detaljer' },
     ],
     faq: [
@@ -4248,11 +4150,11 @@ function generateTemplates(): TemplateInput[] {
 
   // Medgivande för medicinsk behandling utomlands (minderårig)
   templates.push({
-    id: 239, slug: 'medgivande-medicinsk-behandling-utomlands-2026',
+    id: 239, slug: 'medgivande-medicinsk-behandling-utomlands',
     name: 'Medgivande för medicinsk behandling utomlands (minderårig)',
     category: 'Föräldrar & Barn', categorySlug: 'foraldrar-barn',
     description: 'Medgivande från vårdnadshavare att annan vuxen kan ge tillstånd för medicinsk behandling av barn under 18 år vid akut behov utomlands.',
-    longDescription: 'Detta medgivande ger en angiven vuxen person (t.ex. lärare, ledare eller annan anhörig) rätt att ge tillstånd för medicinsk behandling av ett minderårigt barn vid akut behov utomlands. Viktigt vid skolresor, lägerverksamhet och längre utlandsvistelse utan vårdnadshavare. Utländsk sjukvård kräver ofta skriftligt medgivande från vårdnadshavare vid behandling av minderåriga. Dokumentet är avfattat på svenska och engelska för att fungera i internationella sammanhang.',
+    longDescription: 'Detta medgivande ger en angiven vuxen person (t.ex. lärare, ledare eller annan anhörig) rätt att ge tillstånd för medicinsk behandling av ett minderårigt barn vid akut behov utomlands. Viktigt vid skolresor, lägerverksamhet och längre utlandsvistelse utan vårdnadshavare. Utländsk sjukvård kräver ofta skriftligt medgivande från vårdnadshavare vid behandling av minderåriga.',
     uppdragText: 'Lämna samtycke till nödvändig medicinsk undersökning och behandling av barnet vid akut behov under den vistelse som anges under Resan, när vårdnadshavarna inte kan nås.',
     fields: [
       { id: 'barn_namn', label: 'Barnets fullständiga namn', type: 'text', placeholder: 'Maja Svensson', required: true, group: 'givare' },
@@ -4274,13 +4176,30 @@ function generateTemplates(): TemplateInput[] {
       { q: 'Varför behövs medgivande för medicinsk behandling utomlands?', a: 'Sjukvården i många länder kräver skriftligt tillstånd från vårdnadshavare för att behandla minderåriga. Utan medgivande kan ett barn i nödsituationer nekas behandling eller att behandlingen fördröjs. Medgivandet löser denna situation när vårdnadshavare inte är på plats.' },
       { q: 'Vilka länder kräver detta medgivande?', a: 'Krav varierar. EU-länder som Spanien, Italien och Frankrike tillämpar ofta striktare regler för minderåriga utan föräldrar. USA kräver i regel skriftligt medgivande vid icke-akut behandling. Vid akut livsfara kan behandling alltid ges utan tillstånd.' },
       { q: 'Kan en lärare använda detta medgivande?', a: 'Ja. Medgivandet är utformat för att kunna användas av skolpersonal, reseledare och andra vuxna som ansvarar för barn utomlands. Lärarens eller ledarens fullständiga namn och relation till barnet anges i dokumentet.' },
-      { q: 'Behöver medgivandet vara på engelska?', a: 'Rekommenderas starkt. Mallen producerar ett dokument på svenska och engelska. Vid vistelse utanför Norden är en engelsk version i princip nödvändig för att sjukvårdspersonal ska förstå dokumentet.' },
+      { q: 'Behöver medgivandet vara på engelska?', a: 'Mallen ger ett dokument på svenska. Ska det användas utomlands, låt översätta det till engelska eller landets språk före resan.' },
       { q: 'Vad är skillnaden mot en fullmakt för sjukvård?', a: 'En sjukvårdsfullmakt (mall 132) gäller i Sverige och aktiveras när du som vuxen inte kan besluta själv. Detta medgivande är specifikt för att låta en annan vuxen ge tillstånd för behandling av ett BARN utomlands. Det bygger på vårdnadshavarens rätt och skyldighet att bestämma i frågor som rör barnets personliga angelägenheter (6 kap. 11 § föräldrabalken (1949:381)).' },
     ],
     relatedIds: [133, 132],
     legalInfo: 'Vårdnadshavaren har rätt och skyldighet att bestämma i frågor som rör barnets personliga angelägenheter (6 kap. 11 § föräldrabalken (1949:381)).',
     keywords: ['medgivande medicinsk behandling barn', 'tillstånd behandling utomlands minderårig', 'skolresa medgivande sjukvård', 'vårdnadshavare medgivande utomlands'],
   } as TemplateInput);
+
+  // Fullmakt för bankärenden: mallen fullmakt-bankkonto-uttag-2026 slogs ihop
+  // med den här 2026-12 (data/slug-alias.json). Beskrivning, sökord och fältet
+  // för maxbelopp kommer därifrån; fält-id:n är oförändrade, så äldre utkast för
+  // fullmakt-bank passar fortfarande. FAQ:n på sidan kommer som förut från
+  // public/content/mallar/fullmakt-bank.json. Den sammanslagna mallens FAQ togs
+  // inte med: den påstod bl.a. att en fullmakt alltid upphör vid dödsfall, vilket
+  // strider mot 21 § avtalslagen.
+  {
+    const bank = templates.find(t => t.slug === 'fullmakt-bank')!;
+    bank.description = 'Fullmakt för en annan person att sköta dina bankärenden: uttag, betalningar, saldo och kontakter med banken.';
+    bank.longDescription = 'En bankfullmakt ger den du väljer rätt att sköta dina bankärenden – ta ut pengar, göra betalningar, kontrollera saldo och kommunicera med banken. Varje bank har egna regler för hur bankfullmakter ska vara utformade, och vissa kräver en blankett i bankens eget format. Den här mallen är ett komplement till bankens blankett.';
+    bank.fields = bank.fields.flatMap(f => f.id === 'begransningar'
+      ? [f, { id: 'maxbelopp', label: 'Max belopp per transaktion (kr)', type: 'text', placeholder: 'T.ex. 10 000, eller "Obegränsat"', required: false, group: 'detaljer' }]
+      : [f]);
+    bank.keywords = ['fullmakt bank', 'bankfullmakt', 'uttag fullmakt', 'kontohantering fullmakt'];
+  }
 
   // Gemensamma FAQ-frågor som följer med kategorins forEach men inte gäller
   // mallens ämne (granskning 2026-11-02). Frågorna tas bort per mall.
@@ -4294,14 +4213,12 @@ function generateTemplates(): TemplateInput[] {
     'fullmakt-bolagsverket': [BANK],
     'fullmakt-forsakring': [BANK],
     'fullmakt-kronofogden': [BANK],
-    'fullmakt-pension': [BANK],
     'fullmakt-arbetsformedlingen': [BANK],
     'fullmakt-bouppteckning': [BANK],
     'fullmakt-migrationsverket': [BANK],
     'fullmakt-tingsratten': [BANK],
     'fullmakt-csp-konto': [BANK],
     'fullmakt-skatteverket': [BANK],
-    'fullmakt-deklaration': [BANK],
     'fullmakt-inkasso': [BANK],
     'fullmakt-aktiebolag': [BANK],
     // Resa & transport: myndighetsfrågan på mallar mot privata mottagare
@@ -4315,7 +4232,6 @@ function generateTemplates(): TemplateInput[] {
     'fullmakt-bostadskop': ['Kan hyresvärden neka?'],
     'fullmakt-bostadsforsaljning': ['Kan hyresvärden neka?'],
     'fullmakt-hyreskontrakt': ['Gäller denna för bostadsförsäljning?'],
-    'fullmakt-lagenhetsbyte': ['Gäller denna för bostadsförsäljning?'],
     'fullmakt-andrahandsuthyrning': ['Gäller denna för bostadsförsäljning?'],
     'fullmakt-garage-parkering': ['Gäller denna för bostadsförsäljning?'],
     'fullmakt-nycklar-tillgang': ['Gäller denna för bostadsförsäljning?'],
@@ -4615,7 +4531,7 @@ const bilingualContent: Record<string, BilingualContent> = {
     },
   },
 
-  'medgivande-barn-ensamresa-flyg-2026': {
+  'medgivande-barn-ensamresa-flyg': {
     documentTitle: 'MEDGIVANDE',
     standardText:
       'Undertecknad vårdnadshavare medger att barnet flyger ensamt med angivet flygbolag och enligt angiven resväg. Medgivandet omfattar flygbolagets tjänst för ensamresande barn (UM). Barnet lämnas av och möts upp av angiven vuxen, och angiven nödkontakt är anträffbar under hela resan.',
@@ -4813,6 +4729,11 @@ function applyFieldRoles(list: TemplateInput[]): Template[] {
 }
 
 export const templates = applyFieldRoles(applyBilingual(generateTemplates()));
+
+export const categories: Category[] = categoryData.map(c => ({
+  ...c,
+  templateCount: templates.filter(t => t.categorySlug === c.slug).length,
+}));
 
 export function getTemplateBySlug(slug: string): Template | undefined {
   return templates.find(t => t.slug === slug);

@@ -26,8 +26,8 @@
     "breadcrumbSchema": true
   },
   "internalLinks": [
-    {"text": "Fullmakt för deklaration", "href": "/mallar/ekonomi-myndigheter/fullmakt-deklaration"},
-    {"text": "Generell fullmakt", "href": "/mallar/ekonomi-myndigheter/generell-fullmakt"},
+    {"text": "Fullmakt för skatt och deklaration", "href": "/mallar/ekonomi-myndigheter/fullmakt-skatt-deklaration"},
+    {"text": "Generalfullmakt för privatperson", "href": "/mallar/ekonomi-myndigheter/generalfullmakt-privatperson"},
     {"text": "Fullmakt för bankärenden", "href": "/mallar/ekonomi-myndigheter/fullmakt-bank"}
   ],
   "lastUpdated": "2025-02-27"
