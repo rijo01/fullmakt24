@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { SESSION_ID_RE, parseRequest, checkSession } from '@/lib/verify-session'
+import { rensaLandningssida } from '@/lib/landningssida'
 
 // Svaret beror på Stripe-data i realtid och får aldrig cachas.
 export const dynamic = 'force-dynamic'
@@ -16,8 +17,9 @@ function fail(status: number) {
  * GET /api/verify-session?session_id=cs_…&package=family paketköp
  * GET /api/verify-session?session_id=cs_…&credit=1       inlösen av paketkredit
  *
- * Svarar bara { ok: true, packageType } eller { ok: false }. Inga uppgifter
- * om kunden eller betalningen skickas tillbaka.
+ * Svarar bara { ok: true, packageType, landningssida } eller { ok: false }.
+ * landningssida är sökvägen besöket började på (lib/landningssida.ts), för
+ * purchase-händelsen. Inga uppgifter om kunden eller betalningen skickas tillbaka.
  */
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams
@@ -45,6 +47,6 @@ export async function GET(req: NextRequest) {
 
   const result = checkSession({ payment_status: session.payment_status, metadata: session.metadata }, request)
   return result.ok
-    ? NextResponse.json(result, { headers: NO_STORE })
+    ? NextResponse.json({ ...result, landningssida: rensaLandningssida(session.metadata?.landningssida) }, { headers: NO_STORE })
     : fail(402)
 }

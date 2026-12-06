@@ -12,7 +12,7 @@ export default function IntegritetPage() {
     <div className="section-padding py-12 lg:py-20">
       <div className="max-w-3xl mx-auto">
         <h1 className="text-3xl lg:text-4xl font-heading font-bold text-navy-500 mb-2">Integritetspolicy</h1>
-        <p className="text-sm text-navy-400 mb-10">Senast uppdaterad: 25 november 2026</p>
+        <p className="text-sm text-navy-400 mb-10">Senast uppdaterad: 6 december 2026</p>
 
         <div className="space-y-8 text-navy-500">
           <section>
@@ -30,10 +30,17 @@ export default function IntegritetPage() {
               <strong>Dokumentdata:</strong> De uppgifter du fyller i när du skapar ett dokument, såsom namn, personnummer och adresser. De används enbart för att skapa ditt dokument i din webbläsare och skickas aldrig till våra servrar. Se avsnitt 4 om hur länge de sparas i din webbläsare.
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
-              <strong>Betalningsuppgifter:</strong> Betalningar hanteras av vår betalningsleverantör Stripe. Vi har aldrig tillgång till dina kortuppgifter. Stripe lagrar betalningsinformation i enlighet med PCI DSS-standarden.
+              <strong>Betalningsuppgifter:</strong> Betalningar hanteras av vår betalningsleverantör Stripe. Vi har aldrig tillgång till dina kortuppgifter. Stripe lagrar betalningsinformation i enlighet med PCI DSS-standarden. Med köpet sparar vi hos Stripe vilken mall du köpte och adressen till den första sidan du besökte på fullmakt24.se (bara sidans adress, till exempel /mallar/…), så att vi kan se vilka sidor som leder till köp.
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
               <strong>Teknisk data:</strong> IP-adress, webbläsartyp, operativsystem och besöksmönster samlas in via cookies för att förbättra tjänsten. Se vår cookiepolicy för mer information.
+            </p>
+            <p className="text-navy-400 leading-relaxed mt-2">
+              <strong>Räkning av besök i köpflödet:</strong> För att se att köpflödet fungerar räknar vi per dag och
+              mall hur många gånger mallsidan visas, hur många som klickar på Skapa, når stegen i formuläret och
+              klickar på Betala. Vi sparar bara antalet. Ingen kaka sätts och inget sparas i din webbläsare. Vi
+              sparar varken din IP-adress, något id för dig eller det du fyller i, så räkningen innehåller inga
+              personuppgifter. Räknarna lagras hos Supabase i EU.
             </p>
           </section>
 
@@ -78,6 +85,10 @@ export default function IntegritetPage() {
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
               <strong>Vercel:</strong> Hosting av webbplatsen. Vercel behandlar teknisk data (IP-adresser, förfrågningsloggar) i enlighet med sin integritetspolicy.
+            </p>
+            <p className="text-navy-400 leading-relaxed mt-2">
+              <strong>Supabase:</strong> Lagring av räknarna för köpflödet (se avsnitt 2). Räknarna innehåller inga
+              personuppgifter och lagras i EU.
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
               <strong>Google (Google Analytics):</strong> Statistik över hur webbplatsen används, och bara om du har

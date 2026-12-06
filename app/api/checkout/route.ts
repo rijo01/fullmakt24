@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { getPackage, isTemplatePackage } from '@/lib/packages'
 import { SITE_URL } from '@/lib/site'
+import { isInternRequest } from '@/lib/intern'
+import { rensaLandningssida } from '@/lib/landningssida'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-02-24.acacia',
@@ -13,7 +15,7 @@ export async function POST(req: NextRequest) {
     // Formulärdata (namn, personnummer m.m.) tas aldrig emot här. Den stannar i
     // webbläsaren och PDF:en skapas där, enligt integritetspolicyn. Skickar en
     // äldre klient ändå med den ignoreras den.
-    const { templateSlug, templateName, packageType = 'single', consent } = body
+    const { templateSlug, templateName, packageType = 'single', consent, landningssida } = body
 
     const pkg = getPackage(packageType)
     // Både 'single' och 'bilingual' avser en specifik mall; paketköp gör det inte.
@@ -79,7 +81,11 @@ export async function POST(req: NextRequest) {
         credits: String(pkg.credits),
         templateSlug: templateSlug || '',
         templateName: templateName || '',
+        // Besökets första sida (bara sökvägen), för köp per landningssida.
+        landningssida: rensaLandningssida(landningssida),
         ...consentMetadata,
+        // Våra egna tester (lib/intern.ts) räknas bort i bevakning och statistik.
+        ...(isInternRequest(req.headers) ? { intern: 'true' } : {}),
       },
       payment_intent_data: { metadata: consentMetadata },
     })

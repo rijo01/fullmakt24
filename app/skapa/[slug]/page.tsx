@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { templates, categories } from '@/data/templates'
@@ -8,6 +8,8 @@ import type { TemplateField } from '@/data/templates'
 import { trackEvent } from '@/lib/analytics'
 import { getCredits, useCredit, markCreditPending, PACKAGES } from '@/lib/packages'
 import { describeMissing, type MissingField } from '@/lib/document-data'
+import { sendTratt } from '@/lib/tratt'
+import { landningssida } from '@/lib/landningssida'
 import { readDraft, writeDraft, clearDrafts, hasDrafts, purgeOldDrafts, DRAFT_MAX_AGE_DAYS } from '@/lib/drafts'
 import { SESSION_ID_RE } from '@/lib/verify-session'
 import DocumentPreview from '@/components/DocumentPreview'
@@ -226,6 +228,16 @@ export default function SkapaPage() {
     setHasStored(false)
   }, [])
 
+  // Tratten (lib/tratt.ts): varje steg räknas en gång per sidvisning. Inte för
+  // kvittolänkar (?kvitto=), som gäller tidigare köp och inte är nya besök i köpflödet.
+  const countedSteps = useRef(new Set<number>())
+  useEffect(() => {
+    if (!t || countedSteps.current.has(step)) return
+    if (new URLSearchParams(window.location.search).has('kvitto')) return
+    countedSteps.current.add(step)
+    sendTratt(t.slug, `steg${step}` as 'steg1' | 'steg2' | 'steg3' | 'steg4')
+  }, [t, step])
+
   // Fokus och skrollning till ett fält när det har ritats ut.
   useEffect(() => {
     if (!focusTarget) return
@@ -245,6 +257,7 @@ export default function SkapaPage() {
       return
     }
     setPaying(true)
+    sendTratt(t.slug, 'betala_klick')
 
     // Tvåspråkig PDF kan bara väljas för mallar som har en engelsk version.
     const type = t.bilingual && packageType === 'bilingual' ? 'bilingual' : 'single'
@@ -265,6 +278,7 @@ export default function SkapaPage() {
           templateName: t.name,
           packageType: type,
           consent: true,
+          landningssida: landningssida(),
         }),
       })
 
@@ -275,9 +289,11 @@ export default function SkapaPage() {
         writeDraft(slug, formData, { touch: true })
         window.location.href = data.url
       } else {
+        sendTratt(t.slug, 'betala_fel')
         alert('Något gick fel. Försök igen.')
       }
     } catch (err) {
+      sendTratt(t.slug, 'betala_fel')
       console.error('Payment error:', err)
       alert('Kunde inte starta betalningen. Försök igen.')
     } finally {

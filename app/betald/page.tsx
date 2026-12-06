@@ -23,6 +23,8 @@ function BetaldContent() {
   const [verify, setVerify] = useState<'pending' | 'ok' | 'fail'>('pending')
   // Pakettypen som faktiskt betalades (single, bilingual, family, estate).
   const [paidType, setPaidType] = useState<string | null>(null)
+  // Besökets första sida enligt Stripe-sessionen, för purchase-händelsen.
+  const [landingPage, setLandingPage] = useState('okand')
   const [downloading, setDownloading] = useState(false)
   const [downloaded, setDownloaded] = useState(false)
   const [credits, setCreditsState] = useState(0)
@@ -62,6 +64,7 @@ function BetaldContent() {
           return
         }
         setPaidType(data.packageType)
+        if (typeof data.landningssida === 'string') setLandingPage(data.landningssida)
         if (isPackagePurchase) {
           // Paketköp: dela ut krediter exakt en gång per Stripe-session.
           const pkg = getPackage(data.packageType)
@@ -70,6 +73,7 @@ function BetaldContent() {
             transaction_id: sessionId || `pkg_${pkg.type}`,
             currency: 'SEK',
             value: pkg.price,
+            landing_page: typeof data.landningssida === 'string' ? data.landningssida : 'okand',
             items: [{ item_id: `package_${pkg.type}`, item_name: pkg.name, item_category: 'Paket', price: pkg.price, quantity: 1 }],
           })
         }
@@ -160,6 +164,7 @@ function BetaldContent() {
           transaction_id: sessionId,
           currency: 'SEK',
           value,
+          landing_page: landingPage,
           items: [{ item_id: t.slug, item_name: t.name, item_category: t.category, price: value, quantity: 1 }],
         })
       }

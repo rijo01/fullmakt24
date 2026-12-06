@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { PACKAGES, type PackageType } from '@/lib/packages'
+import { landningssida } from '@/lib/landningssida'
 
 interface Plan {
   type: PackageType
@@ -88,7 +89,7 @@ export default function PriserPage() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ packageType: type, consent: true }),
+        body: JSON.stringify({ packageType: type, consent: true, landningssida: landningssida() }),
       })
       const data = await res.json()
       if (data.url) {

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "bevakning": {
+      "schedule": "13 7 * * *",
+      "timezone": "Europe/Stockholm",
+      "path": "/api/cron/bevakning",
+      "requestMethod": "GET"
+    }
+  }
+}

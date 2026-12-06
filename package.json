@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "npm run test:pdf && npm run test:betald && npm run test:analytics && npm run test:drafts && npm run test:form",
+    "prebuild": "npm run test:pdf && npm run test:betald && npm run test:analytics && npm run test:drafts && npm run test:form && npm run test:tratt && npm run test:bevakning",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -12,9 +12,12 @@
     "test:betald": "tsx --test tests/betald/betald.test.ts",
     "test:analytics": "tsx --test tests/analytics/analytics.test.ts",
     "test:drafts": "tsx --test tests/drafts/drafts.test.ts",
-    "test:form": "tsx --test tests/form/missing.test.ts"
+    "test:form": "tsx --test tests/form/missing.test.ts tests/form/defaults.test.ts",
+    "test:tratt": "tsx --test tests/tratt/intern.test.ts tests/tratt/tratt.test.ts tests/tratt/landningssida.test.ts",
+    "test:bevakning": "tsx --test tests/bevakning/bevakning.test.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.118.0",
     "framer-motion": "^11.15.0",
     "jspdf": "^2.5.2",
     "lucide-react": "^0.468.0",
