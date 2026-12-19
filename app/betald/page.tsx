@@ -24,7 +24,7 @@ function BetaldContent() {
   // redan räknat, så inget nytt purchase-event skickas.
   const isReissue = searchParams.get('omleverans') === '1'
   // Ingen PDF och inga krediter förrän betalningen är kontrollerad mot Stripe.
-  const [verify, setVerify] = useState<'pending' | 'ok' | 'fail'>('pending')
+  const [verify, setVerify] = useState<'pending' | 'ok' | 'fail' | 'storage'>('pending')
   // Pakettypen som faktiskt betalades (single, bilingual, family, estate).
   const [paidType, setPaidType] = useState<string | null>(null)
   // Besökets första sida enligt Stripe-sessionen, för purchase-händelsen.
@@ -72,7 +72,10 @@ function BetaldContent() {
         if (isPackagePurchase) {
           // Paketköp: dela ut krediter exakt en gång per Stripe-session.
           const pkg = getPackage(data.packageType)
-          grantPackageCredits(sessionId, pkg.credits)
+          if (grantPackageCredits(sessionId, pkg.credits) === 'unavailable') {
+            setVerify('storage')
+            return
+          }
           trackEvent('purchase', {
             transaction_id: sessionId || `pkg_${pkg.type}`,
             currency: 'SEK',
@@ -147,7 +150,9 @@ function BetaldContent() {
         throw err
       }
 
-      if (usedCredit) settleCreditPending(t.slug)
+      if (usedCredit && !settleCreditPending(t.slug)) {
+        alert('PDF-filen har skapats men webbläsaren kunde inte uppdatera paketet. Kontakta supporten om saldot inte stämmer.')
+      }
       setIncomplete(null)
       setDownloaded(true)
     } catch (err) {
@@ -184,6 +189,17 @@ function BetaldContent() {
     return (
       <div className="section-padding py-20 text-center">
         <p className="text-navy-400" role="status">Kontrollerar betalningen…</p>
+      </div>
+    )
+  }
+
+  if (verify === 'storage') {
+    return (
+      <div role="alert" className="section-padding mx-auto max-w-xl py-16 text-center">
+        <h1 className="mb-4 font-heading text-2xl font-bold text-navy-600">Betalningen är bekräftad</h1>
+        <p>Vi kunde inte spara paketet i webbläsaren. Betala inte igen. Tillåt webbplatsdata eller frigör utrymme och försök igen på den här sidan.</p>
+        <button className="btn-primary mt-5" onClick={() => window.location.reload()}>Försök spara paketet igen</button>
+        <p className="mt-4">Behöver du hjälp? Kontakta <a href="mailto:support@fullmakt24.se" className="underline">support@fullmakt24.se</a>.</p>
       </div>
     )
   }

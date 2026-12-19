@@ -83,143 +83,128 @@ export function isTemplatePackage(type: PackageType): boolean {
    krediter finns bara här på klienten – det finns ingen databas som räknar dem.
    ────────────────────────────────────────────────────────────────────────── */
 
-const CREDITS_KEY = 'package_credits'
-const PROCESSED_KEY = 'package_processed_sessions'
+// Saldot och händelsen som ändrade det sparas med samma setItem. Om utrymmet
+// tar slut har webbläsaren kvar hela föregående tillståndet, inklusive kvitton.
+const STATE_KEY = 'package_state_v1'
+type State = { credits: number; sessions: string[]; pending: Record<string, number>; refunded: string[] }
 
-export function getCredits(): number {
-  if (typeof window === 'undefined') return 0
-  const raw = localStorage.getItem(CREDITS_KEY)
-  const n = raw ? parseInt(raw, 10) : 0
-  return Number.isFinite(n) && n > 0 ? n : 0
+function ids(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(id => typeof id === 'string' && id.length > 0)
 }
-
-export function setCredits(n: number): void {
-  if (typeof window === 'undefined') return
-  localStorage.setItem(CREDITS_KEY, String(Math.max(0, Math.floor(n))))
-}
-
-/** Drar av en credit. Returnerar true om en credit fanns och drogs av. */
-export function useCredit(): boolean {
-  const current = getCredits()
-  if (current <= 0) return false
-  setCredits(current - 1)
-  return true
-}
-
-/**
- * Lägger till paketets credits exakt en gång per Stripe-session, så att en
- * omladdning av betald-sidan inte ger fler nedladdningar än man betalat för.
- * Returnerar true om krediterna lades till (första gången för denna session).
- */
-export function grantPackageCredits(sessionId: string | null, credits: number): boolean {
-  if (typeof window === 'undefined' || !sessionId) return false
-  let processed: string[] = []
-  try {
-    processed = JSON.parse(localStorage.getItem(PROCESSED_KEY) || '[]')
-  } catch {
-    processed = []
-  }
-  if (processed.includes(sessionId)) return false
-  processed.push(sessionId)
-  localStorage.setItem(PROCESSED_KEY, JSON.stringify(processed))
-  setCredits(getCredits() + credits)
-  return true
-}
-
-/* Krediter som dragits för en mall men ännu inte gett någon PDF. /skapa drar
-   krediten innan kunden skickas till /betald. Saknas uppgifterna där läggs
-   krediten tillbaka, men bara de krediter som faktiskt dragits: en omladdning
-   av /betald ska inte kunna ge nya krediter. */
-const PENDING_KEY = 'package_pending_credits'
-// Mallar vars dragna kredit lagts tillbaka, så att /betald kan säga det även
-// efter en omladdning. Rensas när en ny kredit dras eller en PDF skapas.
-const REFUNDED_KEY = 'package_refunded_credits'
-
-function readRefunded(): string[] {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(REFUNDED_KEY) || '[]')
-    return Array.isArray(raw) ? raw.filter((s): s is string => typeof s === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function setRefunded(slug: string, refunded: boolean): void {
-  const list = readRefunded().filter(s => s !== slug)
-  if (refunded) list.push(slug)
-  if (list.length === 0) localStorage.removeItem(REFUNDED_KEY)
-  else localStorage.setItem(REFUNDED_KEY, JSON.stringify(list))
-}
-
-/** Har en dragen kredit för mallen lagts tillbaka (och inte dragits på nytt)? */
-export function creditWasRefunded(slug: string): boolean {
-  if (typeof window === 'undefined') return false
-  return readRefunded().includes(slug)
-}
-
-function readPending(): Record<string, number> {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(PENDING_KEY) || '{}')
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
-    const out: Record<string, number> = {}
-    for (const [slug, n] of Object.entries(raw)) {
-      if (typeof n === 'number' && Number.isFinite(n) && n > 0) out[slug] = Math.floor(n)
-    }
-    return out
-  } catch {
-    return {}
-  }
-}
-
-function writePending(pending: Record<string, number>): void {
-  if (Object.keys(pending).length === 0) localStorage.removeItem(PENDING_KEY)
-  else localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
-}
-
-/** Noterar att en kredit dragits för mallen och väntar på en PDF. */
-export function markCreditPending(slug: string): void {
-  if (typeof window === 'undefined') return
-  const pending = readPending()
-  pending[slug] = (pending[slug] || 0) + 1
-  writePending(pending)
-  setRefunded(slug, false)
-}
-
-/** PDF:en skapades: en dragen kredit för mallen är förbrukad. */
-export function settleCreditPending(slug: string): void {
-  if (typeof window === 'undefined') return
-  setRefunded(slug, false)
-  const pending = readPending()
-  if (!pending[slug]) return
-  pending[slug] -= 1
-  if (pending[slug] <= 0) delete pending[slug]
-  writePending(pending)
-}
-
-/** Ingen PDF kunde skapas: lägger tillbaka dragna krediter för mallen. Returnerar antalet. */
-export function refundPendingCredits(slug: string): number {
-  if (typeof window === 'undefined') return 0
-  const pending = readPending()
-  const n = pending[slug] || 0
-  if (n === 0) return 0
-  delete pending[slug]
-  writePending(pending)
-  setCredits(getCredits() + n)
-  setRefunded(slug, true)
-  return n
-}
-
-/** Senast kontrollerade paketsession i den här webbläsaren, eller null. */
-export function getLastPackageSession(): string | null {
+function state(): State | null {
   if (typeof window === 'undefined') return null
   try {
-    const processed: unknown = JSON.parse(localStorage.getItem(PROCESSED_KEY) || '[]')
-    if (Array.isArray(processed) && processed.length > 0) {
-      const last = processed[processed.length - 1]
-      return typeof last === 'string' ? last : null
-    }
+    const raw = localStorage.getItem(STATE_KEY)
+    // Befintliga köp läses från de gamla nycklarna tills första ändringen lyckas.
+    const s: State = raw === null ? {
+      credits: Number(localStorage.getItem('package_credits') ?? 0),
+      sessions: JSON.parse(localStorage.getItem('package_processed_sessions') ?? '[]'),
+      pending: JSON.parse(localStorage.getItem('package_pending_credits') ?? '{}'),
+      refunded: JSON.parse(localStorage.getItem('package_refunded_credits') ?? '[]'),
+    } : JSON.parse(raw)
+    if (!s || !Number.isSafeInteger(s.credits) || s.credits < 0 ||
+        !ids(s.sessions) || !ids(s.refunded) || !s.pending ||
+        typeof s.pending !== 'object' || Array.isArray(s.pending) ||
+        Object.values(s.pending).some(n => !Number.isSafeInteger(n) || n <= 0)) return null
+    return s
   } catch {
-    /* ignore */
+    return null
   }
-  return null
+}
+
+function save(s: State): boolean {
+  if (!Number.isSafeInteger(s.credits) || s.credits < 0) return false
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(s))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function canStorePackage(): boolean {
+  if (!state()) return false
+  const key = 'package_probe_v1'
+  try {
+    localStorage.setItem(key, 'x'.repeat(512))
+    const ok = localStorage.getItem(key)?.length === 512
+    localStorage.removeItem(key)
+    return ok
+  } catch {
+    return false
+  }
+}
+
+export function getCredits(): number {
+  return state()?.credits ?? 0
+}
+
+export function setCredits(n: number): boolean {
+  const s = state()
+  return !!s && save({ ...s, credits: Math.max(0, Math.floor(n)) })
+}
+
+function pending(s: State, slug: string) {
+  return Object.prototype.hasOwnProperty.call(s.pending, slug) ? s.pending[slug] : 0
+}
+
+function reserve(s: State, slug: string) {
+  s.pending = { ...s.pending, [slug]: pending(s, slug) + 1 }
+  s.refunded = s.refunded.filter(item => item !== slug)
+}
+
+// Från formuläret sker avdrag och reservation tillsammans. Ett misslyckat
+// avdrag får aldrig öppna nedladdningssidan.
+export function useCredit(slug: string): boolean {
+  const s = state()
+  if (!s || !slug || s.credits < 1 || !s.sessions.length) return false
+  reserve(s, slug)
+  s.credits--
+  return save(s)
+}
+
+export function markCreditPending(slug: string): boolean {
+  const s = state()
+  if (!s || !slug) return false
+  reserve(s, slug)
+  return save(s)
+}
+
+export function grantPackageCredits(sessionId: string | null, credits: number): 'saved' | 'duplicate' | 'unavailable' {
+  const s = state()
+  if (!s || !sessionId || !Number.isSafeInteger(credits) || credits <= 0) return 'unavailable'
+  if (s.sessions.includes(sessionId)) return 'duplicate'
+  s.sessions.push(sessionId)
+  s.credits += credits
+  return save(s) ? 'saved' : 'unavailable'
+}
+
+export function creditWasRefunded(slug: string): boolean {
+  return state()?.refunded.includes(slug) ?? false
+}
+
+export function settleCreditPending(slug: string): boolean {
+  const s = state()
+  if (!s) return false
+  const n = pending(s, slug)
+  if (n > 1) s.pending[slug] = n - 1
+  else delete s.pending[slug]
+  s.refunded = s.refunded.filter(item => item !== slug)
+  return save(s)
+}
+
+export function refundPendingCredits(slug: string): number {
+  const s = state()
+  if (!s) return 0
+  const n = pending(s, slug)
+  if (n === 0) return 0
+  delete s.pending[slug]
+  s.credits += n
+  if (!s.refunded.includes(slug)) s.refunded.push(slug)
+  return save(s) ? n : 0
+}
+
+export function getLastPackageSession(): string | null {
+  const sessions = state()?.sessions
+  return sessions?.[sessions.length - 1] ?? null
 }

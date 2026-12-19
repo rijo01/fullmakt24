@@ -61,11 +61,13 @@ function parse(raw: string): { savedAt: number | null; data: DraftData } | undef
   return isData(v) ? { savedAt: null, data: v } : undefined
 }
 
-function write(st: DraftStorage, slug: string, data: DraftData, savedAt: number): void {
+function write(st: DraftStorage, slug: string, data: DraftData, savedAt: number): boolean {
   try {
-    st.setItem(PREFIX + slug, JSON.stringify({ v: 1, savedAt, data } satisfies Stored))
+    const raw = JSON.stringify({ v: 1, savedAt, data } satisfies Stored)
+    st.setItem(PREFIX + slug, raw)
+    return st.getItem(PREFIX + slug) === raw
   } catch {
-    /* Full eller blockerad lagring: utkastet sparas inte. */
+    return false
   }
 }
 
@@ -82,9 +84,12 @@ function draftKeys(st: DraftStorage): string[] {
 /** Utkastet för mallen, eller null om det saknas eller är ogiltigt. */
 export function readDraft(slug: string, st: DraftStorage | null = storage()): DraftData | null {
   if (!st) return null
-  const raw = st.getItem(PREFIX + slug)
-  if (raw === null) return null
-  return parse(raw)?.data ?? null
+  try {
+    const raw = st.getItem(PREFIX + slug)
+    return raw === null ? null : parse(raw)?.data ?? null
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -96,24 +101,32 @@ export function writeDraft(
   data: DraftData,
   opts: { touch?: boolean; now?: number } = {},
   st: DraftStorage | null = storage(),
-): void {
-  if (!st) return
-  const now = opts.now ?? Date.now()
-  const raw = st.getItem(PREFIX + slug)
-  const prev = raw === null ? undefined : parse(raw)
-  if (!opts.touch && prev && prev.savedAt !== null && JSON.stringify(prev.data) === JSON.stringify(data)) return
-  write(st, slug, data, now)
+): boolean {
+  if (!st) return false
+  try {
+    const raw = st.getItem(PREFIX + slug)
+    const prev = raw === null ? undefined : parse(raw)
+    if (!opts.touch && prev && prev.savedAt !== null && JSON.stringify(prev.data) === JSON.stringify(data)) return true
+    return write(st, slug, data, opts.now ?? Date.now())
+  } catch {
+    return false
+  }
 }
 
 /** Finns något utkast alls i den här webbläsaren? */
 export function hasDrafts(st: DraftStorage | null = storage()): boolean {
-  return !!st && draftKeys(st).length > 0
+  try { return !!st && draftKeys(st).length > 0 } catch { return false }
 }
 
 /** Tar bort alla utkast. Paketkrediter och annat lämnas orört. */
-export function clearDrafts(st: DraftStorage | null = storage()): void {
-  if (!st) return
-  for (const k of draftKeys(st)) st.removeItem(k)
+export function clearDrafts(st: DraftStorage | null = storage()): boolean {
+  if (!st) return false
+  try {
+    for (const k of draftKeys(st)) st.removeItem(k)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -123,20 +136,24 @@ export function clearDrafts(st: DraftStorage | null = storage()): void {
  */
 export function purgeOldDrafts(now: number = Date.now(), st: DraftStorage | null = storage()): void {
   if (!st) return
-  for (const k of draftKeys(st)) {
-    const raw = st.getItem(k)
-    const parsed = raw === null ? undefined : parse(raw)
-    if (!parsed) {
-      st.removeItem(k)
-      continue
+  try {
+    for (const k of draftKeys(st)) {
+      const raw = st.getItem(k)
+      const parsed = raw === null ? undefined : parse(raw)
+      if (!parsed) {
+        st.removeItem(k)
+        continue
+      }
+      const slug = k.slice(PREFIX.length)
+      if (parsed.savedAt === null) {
+        write(st, slug, parsed.data, now)
+      } else if (parsed.savedAt > now) {
+        write(st, slug, parsed.data, now)
+      } else if (now - parsed.savedAt > MAX_AGE_MS) {
+        st.removeItem(k)
+      }
     }
-    const slug = k.slice(PREFIX.length)
-    if (parsed.savedAt === null) {
-      write(st, slug, parsed.data, now)
-    } else if (parsed.savedAt > now) {
-      write(st, slug, parsed.data, now)
-    } else if (now - parsed.savedAt > MAX_AGE_MS) {
-      st.removeItem(k)
-    }
+  } catch {
+    // Blockerad lagring får inte hindra besökaren från att öppna sidan.
   }
 }

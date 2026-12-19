@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { PACKAGES, type PackageType } from '@/lib/packages'
+import { PACKAGES, canStorePackage, type PackageType } from '@/lib/packages'
 import { landningssida } from '@/lib/landningssida'
 
 interface Plan {
@@ -82,8 +82,14 @@ export default function PriserPage() {
     },
   ]
 
+  const [storageError, setStorageError] = useState<PackageType | null>(null)
   const buyPackage = async (type: PackageType) => {
     if (!consent[type]) return
+    if (!canStorePackage()) {
+      setStorageError(type)
+      return
+    }
+    setStorageError(null)
     setLoading(type)
     try {
       const res = await fetch('/api/checkout', {
@@ -172,6 +178,9 @@ export default function PriserPage() {
                     <Link href="/villkor" target="_blank" className="text-gold-700 underline hover:text-gold-800">Läs villkoren</Link>
                   </span>
                 </label>
+                {storageError === plan.type && (
+                  <p role="alert" className="mb-3 text-sm text-red-800">Paketet behöver sparas i din webbläsare. Tillåt webbplatsdata eller frigör utrymme och försök igen. Ingen betalning har startats.</p>
+                )}
                 <button
                   onClick={() => buyPackage(plan.type)}
                   disabled={loading !== null || !consent[plan.type]}

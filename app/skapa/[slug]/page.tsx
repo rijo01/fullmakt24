@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { templates, categories } from '@/data/templates'
 import type { TemplateField } from '@/data/templates'
 import { trackEvent } from '@/lib/analytics'
-import { getCredits, useCredit, markCreditPending, PACKAGES } from '@/lib/packages'
+import { getCredits, useCredit, PACKAGES } from '@/lib/packages'
 import { describeMissing, type MissingField } from '@/lib/document-data'
 import { formDefaults, todayInSweden } from '@/lib/form-defaults'
 import { sendTratt } from '@/lib/tratt'
@@ -141,6 +141,7 @@ export default function SkapaPage() {
   const isDesktop = useIsDesktop()
   const [previewOpen, setPreviewOpen] = useState(false)
   // Finns något utkast i webbläsaren? Styr knappen "Rensa mina uppgifter".
+  const [storageError, setStorageError] = useState(false)
   const [hasStored, setHasStored] = useState(false)
   const closePreview = useCallback(() => setPreviewOpen(false), [])
 
@@ -209,7 +210,10 @@ export default function SkapaPage() {
   // kontrollerar sessionen mot Stripe igen innan PDF:en skapas.
   const handleReceiptDownload = useCallback(() => {
     if (!t || receipt?.status !== 'ok') return
-    writeDraft(slug, formData, { touch: true })
+    if (!writeDraft(slug, formData, { touch: true })) {
+      setStorageError(true)
+      return
+    }
     const lang = receipt.paidType === 'bilingual' ? '&lang=bilingual' : ''
     router.push(`/betald?session_id=${encodeURIComponent(receipt.id)}&slug=${slug}${lang}&omleverans=1`)
   }, [t, slug, formData, receipt, router])
@@ -218,17 +222,17 @@ export default function SkapaPage() {
   // sparar formuläret och går vidare till nedladdningssidan.
   const handleUseCredit = useCallback(() => {
     if (!t) return
-    if (typeof window !== 'undefined' && slug) {
-      writeDraft(slug, formData, { touch: true })
+    if (!writeDraft(slug, formData, { touch: true })) {
+      setStorageError(true)
+      return
     }
-    if (useCredit()) {
-      // /betald lägger tillbaka krediten om ingen PDF kan skapas.
-      markCreditPending(slug)
+    if (useCredit(slug)) {
       trackEvent('select_content', { content_type: 'package_credit', item_id: t.slug })
       // Paketkrediter gäller den svenska versionen; tvåspråkig PDF köps separat.
       router.push(`/betald?slug=${slug}&credit=used`)
     } else {
-      setCreditsState(0)
+      setCreditsState(getCredits())
+      setStorageError(true)
     }
   }, [t, slug, formData, router])
 
@@ -246,8 +250,9 @@ export default function SkapaPage() {
 
   useEffect(() => {
     if (typeof window !== 'undefined' && slug && Object.keys(entered).length > 0) {
-      writeDraft(slug, entered)
-      setHasStored(true)
+      const saved = writeDraft(slug, entered)
+      setStorageError(!saved)
+      if (saved) setHasStored(true)
     }
   }, [entered, slug])
 
@@ -255,7 +260,11 @@ export default function SkapaPage() {
   // Formuläret töms i samma steg, annars sparar autosparningen tillbaka det.
   const handleClearDrafts = useCallback(() => {
     if (!window.confirm('Vill du ta bort alla uppgifter du har fyllt i på Fullmakt24 från den här webbläsaren? Det går inte att ångra. Paketkrediter påverkas inte.')) return
-    clearDrafts()
+    if (!clearDrafts()) {
+      alert('Det gick inte att rensa alla utkast. Kontrollera webbplatsdata i webbläsaren.')
+      return
+    }
+    setStorageError(false)
     setFormData({})
     setHasStored(false)
   }, [])
@@ -288,6 +297,11 @@ export default function SkapaPage() {
       setFocusTarget('samtycke')
       return
     }
+    if (!writeDraft(slug, formData, { touch: true })) {
+      setStorageError(true)
+      return
+    }
+    setStorageError(false)
     setPaying(true)
     sendTratt(t.slug, 'betala_klick')
 
@@ -318,7 +332,10 @@ export default function SkapaPage() {
 
       if (data.url) {
         // Utkastet sparas med ny tidsstämpel innan kunden lämnar för Stripe.
-        writeDraft(slug, formData, { touch: true })
+        if (!writeDraft(slug, formData, { touch: true })) {
+          setStorageError(true)
+          return
+        }
         window.location.href = data.url
       } else {
         sendTratt(t.slug, 'betala_fel')
@@ -412,6 +429,11 @@ export default function SkapaPage() {
         <div className="max-w-4xl mx-auto">
           <div className="lg:grid lg:grid-cols-[1fr_340px] gap-8">
             <div>
+              {storageError && (
+                <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                  Webbläsaren kunde inte spara uppgifterna. Tillåt lagring för den här sidan eller frigör utrymme. Behåll fliken öppen och försök igen.
+                </p>
+              )}
               {mallUppdaterad && receipt?.status === 'ok' && (
                 <p role="status" className="mb-3 rounded-xl border border-gold-300 bg-gold-50 p-4 text-sm font-semibold text-navy-600">
                   Mallen har uppdaterats, fyll i uppgifterna igen.
@@ -692,6 +714,9 @@ export default function SkapaPage() {
                       </div>
                     )}
 
+                    {storageError && (
+                      <p role="alert" className="mb-4 text-sm text-red-800">Betalning och användning av paketkredit pausas tills uppgifterna kan sparas.</p>
+                    )}
                     {/* Price */}
                     <div className="bg-navy-50 rounded-xl p-5 max-w-sm mx-auto mb-6 text-left">
                       <div className="flex justify-between items-center mb-3">
