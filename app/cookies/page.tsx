@@ -29,19 +29,14 @@ export default function CookiesPage() {
             <div className="card p-6 mb-4">
               <h3 className="font-semibold text-navy-600 mb-2">Nödvändiga cookies</h3>
               <p className="text-sm text-navy-400 leading-relaxed">
-                Dessa cookies krävs för att webbplatsen ska fungera korrekt. De hanterar bland annat sessionsdata och formulärinmatning. Dessa cookies kan inte stängas av.
+                Det här sparas i din webbläsare för att webbplatsen ska fungera. Det är inte cookies utan webbläsarens egen lagring (localStorage och sessionStorage), och det kan inte stängas av.
               </p>
               <div className="mt-3 bg-navy-50 rounded-lg p-3 text-xs text-navy-500 space-y-1">
                 <p><strong>localStorage (draft_*):</strong> Sparar dina formulärdata lokalt så att du inte förlorar dem om du lämnar sidan och kan ladda ner dokumentet efter betalningen. Lagras enbart på din enhet. Tas bort automatiskt när de inte har ändrats på 30 dagar, vid ditt nästa besök, eller direkt med knappen &rdquo;Rensa mina uppgifter på den här enheten&rdquo; i formuläret.</p>
                 <p><strong>localStorage (fm24-samtycke):</strong> Ditt val om statistik, så att vi inte frågar på varje sida. Lagras enbart på din enhet.</p>
+                <p><strong>localStorage (package_*):</strong> Hur många nedladdningar du har kvar i ett köpt paket, så att du kan använda dem för fler mallar. Lagras enbart på din enhet.</p>
+                <p><strong>sessionStorage (mallar-sok):</strong> Det du sökte efter på startsidan, så att sökningen kan visas på sidan med alla mallar utan att sökordet står i adressen. Tas bort när sökningen har visats.</p>
               </div>
-            </div>
-
-            <div className="card p-6 mb-4">
-              <h3 className="font-semibold text-navy-600 mb-2">Funktionella cookies</h3>
-              <p className="text-sm text-navy-400 leading-relaxed">
-                Dessa cookies gör det möjligt att komma ihåg dina val och preferenser för en bättre upplevelse.
-              </p>
             </div>
 
             <div id="statistik" className="card p-6 mb-4 scroll-mt-28">

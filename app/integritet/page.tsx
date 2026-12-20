@@ -33,7 +33,7 @@ export default function IntegritetPage() {
               <strong>Betalningsuppgifter:</strong> Betalningar hanteras av vår betalningsleverantör Stripe. Vi har aldrig tillgång till dina kortuppgifter. Stripe lagrar betalningsinformation i enlighet med PCI DSS-standarden. Med köpet sparar vi hos Stripe vilken mall du köpte och adressen till den första sidan du besökte på fullmakt24.se (bara sidans adress, till exempel /mallar/…), så att vi kan se vilka sidor som leder till köp.
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
-              <strong>Teknisk data:</strong> IP-adress, webbläsartyp, operativsystem och besöksmönster samlas in via cookies för att förbättra tjänsten. Se vår cookiepolicy för mer information.
+              <strong>Teknisk data:</strong> När du besöker webbplatsen tar vår driftleverantör Vercel emot teknisk data som IP-adress, webbläsartyp och vilka sidor som efterfrågas, och sparar den i sina serverloggar. Det sker utan cookies. Cookies sätts bara av Google Analytics, och bara om du har godkänt det. Se vår cookiepolicy för mer information.
             </p>
           </section>
 
@@ -74,7 +74,7 @@ export default function IntegritetPage() {
               Vi säljer aldrig dina personuppgifter. Vi delar information enbart med följande parter, och enbart i den utsträckning som krävs:
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
-              <strong>Stripe:</strong> Betalningshantering. Stripe behandlar betalningsdata i enlighet med sin egen integritetspolicy och PCI DSS.
+              <strong>Stripe:</strong> Betalningshantering. Stripe behandlar betalningsdata i enlighet med sin egen integritetspolicy och PCI DSS. En gång om dagen läser vi betalningarna i Stripe bara för att räkna antalet köp, så att vi märker om köpen har stannat av. Om vi då skickar ett meddelande till oss själva innehåller det bara antal och datum, inga kunduppgifter.
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
               <strong>Vercel:</strong> Hosting av webbplatsen. Vercel behandlar teknisk data (IP-adresser, förfrågningsloggar) i enlighet med sin integritetspolicy.
