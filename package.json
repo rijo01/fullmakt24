@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "npm run test:pdf && npm run test:betald && npm run test:analytics && npm run test:drafts && npm run test:form && npm run test:tratt && npm run test:bevakning && npm run test:mallsida",
+    "prebuild": "npm run test:pdf && npm run test:betald && npm run test:analytics && npm run test:drafts && npm run test:form && npm run test:landning && npm run test:bevakning && npm run test:mallsida",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -13,12 +13,11 @@
     "test:analytics": "tsx --test tests/analytics/analytics.test.ts tests/analytics/stegsparning.test.ts",
     "test:drafts": "tsx --test tests/drafts/drafts.test.ts",
     "test:form": "tsx --test tests/form/missing.test.ts tests/form/defaults.test.ts tests/form/giltiga-val.test.ts tests/form/datumforval.test.ts tests/form/review.test.ts",
-    "test:tratt": "tsx --test tests/tratt/intern.test.ts tests/tratt/tratt.test.ts tests/tratt/landningssida.test.ts",
+    "test:landning": "tsx --test tests/landning/intern.test.ts tests/landning/landningssida.test.ts",
     "test:bevakning": "tsx --test tests/bevakning/bevakning.test.ts",
     "test:mallsida": "tsx --tsconfig tests/mallsida/tsconfig.json --test tests/mallsida/faq.test.ts tests/mallsida/startsida.test.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.118.0",
     "@vercel/analytics": "^2.0.1",
     "framer-motion": "^11.15.0",
     "jspdf": "^2.5.2",

@@ -1,12 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { templates, categories, getTemplatesByCategory } from '@/data/templates'
 import type { TemplateContent } from '@/lib/template-seo'
 import { PACKAGES } from '@/lib/packages'
 import { SITE_URL } from '@/lib/site'
-import { sendTratt } from '@/lib/tratt'
 
 // FAQ-svar i mall-JSON får innehålla länkar som [text](https://…). De visas som
 // riktiga <a>-länkar i FAQ-listan och som "text (url)" i FAQPage-schemat.
@@ -81,14 +80,6 @@ function LanguageChoice({ name, lang, onChange }: { name: string; lang: Lang; on
 export default function TemplateDetail({ slug, seoContent }: { slug: string; seoContent: TemplateContent | null }) {
   const t = templates.find(tp => tp.slug === slug)
   const [lang, setLang] = useState<Lang>('single')
-  // Tratten (lib/tratt.ts): mallsidan räknas en gång per sidvisning.
-  const counted = useRef(false)
-  useEffect(() => {
-    if (!t || counted.current) return
-    counted.current = true
-    sendTratt(t.slug, 'mallsida')
-  }, [t])
-
   if (!t) {
     return (
       <div className="section-padding py-20 text-center">
@@ -330,7 +321,7 @@ export default function TemplateDetail({ slug, seoContent }: { slug: string; seo
                   <LanguageChoice name="sprak-desktop" lang={lang} onChange={setLang} />
                 </div>
               )}
-              <Link href={skapaHref} onClick={() => sendTratt(t.slug, 'skapa_klick')} className="btn-gold w-full text-center">
+              <Link href={skapaHref} className="btn-gold w-full text-center">
                 Skapa nu →
               </Link>
               <div className="mt-4 space-y-2 text-xs text-navy-400">
@@ -382,7 +373,7 @@ export default function TemplateDetail({ slug, seoContent }: { slug: string; seo
 
       {/* Mobile sticky CTA */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-xl border-t border-navy-100 z-40">
-        <Link href={skapaHref} onClick={() => sendTratt(t.slug, 'skapa_klick')} className="btn-gold w-full text-center">
+        <Link href={skapaHref} className="btn-gold w-full text-center">
           {t.bilingual ? `Skapa – ${PACKAGES[lang].price} kr →` : `Skapa ${t.name} →`}
         </Link>
       </div>

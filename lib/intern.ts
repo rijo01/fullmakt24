@@ -1,5 +1,5 @@
-// Våra egna tester mot produktion märks så att de kan räknas bort i Stripe,
-// i tratten (/api/tratt) och i bevakningen.
+// Våra egna tester mot produktion märks så att de kan räknas bort i Stripe
+// och i bevakningen.
 //
 // Testskripten skickar headern x-fm24-intern med en hemlig token. Token finns
 // bara i Vercel (FM24_INTERN_TOKEN, Production) och i nyckelringen på den dator
