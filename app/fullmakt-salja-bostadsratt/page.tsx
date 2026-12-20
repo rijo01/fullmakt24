@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { SITE_URL } from '@/lib/site'
 
 const URL = `${SITE_URL}/fullmakt-salja-bostadsratt`
-const TITLE = 'Fullmakt sälja bostadsrätt, lägenhet eller hus – mall 2026'
+const TITLE = 'Fullmakt sälja bostadsrätt, lägenhet eller hus – mall'
 const DESCRIPTION =
   'Så skriver du en fullmakt för att sälja bostadsrätt, lägenhet eller hus: vad den måste innehålla, bevittning, lägsta pris och vad mäklaren kontrollerar. Mall 99 kr, PDF direkt.'
 
@@ -215,7 +215,7 @@ export default function FullmaktSaljaBostadsrattPage() {
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Fullmakt för att sälja bostadsrätt, lägenhet eller hus – mall 2026',
+    headline: 'Fullmakt för att sälja bostadsrätt, lägenhet eller hus – mall',
     description: DESCRIPTION,
     datePublished: '2026-09-02',
     dateModified: '2026-09-02',
@@ -254,7 +254,7 @@ export default function FullmaktSaljaBostadsrattPage() {
         </div>
 
         <h1 className="text-3xl lg:text-4xl font-heading font-bold text-navy-500 mb-5">
-          Fullmakt för att sälja bostadsrätt, lägenhet eller hus – mall 2026
+          Fullmakt för att sälja bostadsrätt, lägenhet eller hus – mall
         </h1>
 
         <p className="text-lg text-navy-500 leading-relaxed mb-4">

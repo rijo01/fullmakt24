@@ -31,9 +31,9 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'resa-med-barn-inom-eu-2026',
-    title: 'Resa med barn inom EU 2026 – komplett guide',
-    metaTitle: 'Resa med barn inom EU 2026 – guide',
-    metaDescription: 'Ska du resa med barn inom EU 2026? Guide om pass, vårdnadshavares samtycke och när du behöver en resefullmakt eller medgivande. Tydliga råd och mall.',
+    title: 'Resa med barn inom EU – komplett guide',
+    metaTitle: 'Resa med barn inom EU – guide',
+    metaDescription: 'Ska du resa med barn inom EU? Guide om pass, vårdnadshavares samtycke och när du behöver en resefullmakt eller medgivande. Tydliga råd och mall.',
     excerpt: 'Allt du behöver veta inför en EU-resa med barn 2026 – pass, vårdnadshavarnas samtycke och när en resefullmakt behövs.',
     category: 'Föräldrar & Barn',
     emoji: '✈️',

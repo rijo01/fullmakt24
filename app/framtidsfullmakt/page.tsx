@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { SITE_URL } from '@/lib/site'
 
 const URL = `${SITE_URL}/framtidsfullmakt`
-const TITLE = 'Framtidsfullmakt – mall och guide 2026'
+const TITLE = 'Framtidsfullmakt – mall och guide'
 const DESCRIPTION =
   'Så fungerar en framtidsfullmakt: formkrav, vem som får vara vittne, när den träder i kraft och vad banken kräver i praktiken. Guide plus mall – 99 kr, PDF direkt.'
 
@@ -268,7 +268,7 @@ export default function FramtidsfullmaktPage() {
         </div>
 
         <h1 className="text-3xl lg:text-4xl font-heading font-bold text-navy-500 mb-5">
-          Framtidsfullmakt – mall och guide 2026
+          Framtidsfullmakt – mall och guide
         </h1>
 
         <p className="text-lg text-navy-500 leading-relaxed mb-4">

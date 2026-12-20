@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { SITE_URL } from '@/lib/site'
 
 const URL = `${SITE_URL}/generalfullmakt`
-const TITLE = 'Generalfullmakt – mall och guide 2026'
+const TITLE = 'Generalfullmakt – mall och guide'
 const DESCRIPTION =
   'Vad en generalfullmakt omfattar, vad banken faktiskt godtar och när du i stället behöver en framtidsfullmakt. Guide plus färdig mall – 99 kr, PDF direkt.'
 
@@ -207,7 +207,7 @@ export default function GeneralfullmaktPage() {
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Generalfullmakt – mall och guide 2026',
+    headline: 'Generalfullmakt – mall och guide',
     description: DESCRIPTION,
     datePublished: '2026-09-02',
     dateModified: '2026-09-02',
@@ -246,7 +246,7 @@ export default function GeneralfullmaktPage() {
         </div>
 
         <h1 className="text-3xl lg:text-4xl font-heading font-bold text-navy-500 mb-5">
-          Generalfullmakt – mall och guide 2026
+          Generalfullmakt – mall och guide
         </h1>
 
         <p className="text-lg text-navy-500 leading-relaxed mb-4">
