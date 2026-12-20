@@ -1,4 +1,4 @@
-import { templates, categories } from '@/data/templates'
+import { templates } from '@/data/templates'
 import { blogPosts } from '@/data/blog'
 import { MetadataRoute } from 'next'
 import { SITE_URL, mallUrl } from '@/lib/site'
@@ -26,15 +26,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  const categoryPages: MetadataRoute.Sitemap = categories.map(cat => ({
-    url: `${baseUrl}/mallar?category=${cat.slug}`,
-    lastModified: now,
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }))
-
-  // Bara mallsidorna. /skapa-sidorna har canonical till mallsidan och ska inte
-  // med; villkor, integritet, cookies och api-docs har noindex.
+  // Bara mallsidorna. /skapa-sidorna har noindex och ska inte med, och inte
+  // heller /mallar med parametrar (?category=, ?search=), som har canonical
+  // till /mallar. villkor, integritet, cookies, api-docs, mina-dokument och
+  // betald har noindex. Alla adresser byggs från SITE_URL (utan www).
   const templatePages: MetadataRoute.Sitemap = templates.map(t => ({
     url: mallUrl(t),
     lastModified: now,
@@ -42,5 +37,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }))
 
-  return [...staticPages, ...categoryPages, ...templatePages, ...blogPages]
+  return [...staticPages, ...templatePages, ...blogPages]
 }
