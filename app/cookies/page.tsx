@@ -74,6 +74,21 @@ export default function CookiesPage() {
               <SamtyckeVal />
             </div>
 
+            <div id="vercel-analytics" className="card p-6 mb-4 scroll-mt-28">
+              <h3 className="font-semibold text-navy-600 mb-2">Besöksstatistik utan cookies (Vercel Web Analytics)</h3>
+              <p className="text-sm text-navy-400 leading-relaxed">
+                Vi använder Vercel Web Analytics för att räkna sidvisningar och se var i köpflödet besökare
+                slutar. Den sätter inga cookies och sparar inget på din enhet.
+              </p>
+              <p className="text-sm text-navy-400 leading-relaxed mt-2">
+                <strong>Händelser som mäts:</strong> steg 1–4 i formuläret, klick på Betala, att betalningen
+                kunde startas eller gav ett fel (med felmeddelandet), att nedladdningssidan visades och att
+                PDF:en laddades ner. Med varje händelse skickas bara mallens namn, vilket paket det gäller och
+                om du använder mobil eller dator, samt sidans adress utan sökord och betalningsuppgifter.
+                Det du fyller i formulären och det du skriver i sökrutan skickas aldrig.
+              </p>
+            </div>
+
             <div className="card p-6">
               <h3 className="font-semibold text-navy-600 mb-2">Tredjepartscookies</h3>
               <p className="text-sm text-navy-400 leading-relaxed">

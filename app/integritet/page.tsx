@@ -35,13 +35,6 @@ export default function IntegritetPage() {
             <p className="text-navy-400 leading-relaxed mt-2">
               <strong>Teknisk data:</strong> IP-adress, webbläsartyp, operativsystem och besöksmönster samlas in via cookies för att förbättra tjänsten. Se vår cookiepolicy för mer information.
             </p>
-            <p className="text-navy-400 leading-relaxed mt-2">
-              <strong>Räkning av besök i köpflödet:</strong> För att se att köpflödet fungerar räknar vi per dag och
-              mall hur många gånger mallsidan visas, hur många som klickar på Skapa, når stegen i formuläret och
-              klickar på Betala. Vi sparar bara antalet. Ingen kaka sätts och inget sparas i din webbläsare. Vi
-              sparar varken din IP-adress, något id för dig eller det du fyller i, så räkningen innehåller inga
-              personuppgifter. Räknarna lagras hos Supabase i EU.
-            </p>
           </section>
 
           <section>
@@ -87,8 +80,12 @@ export default function IntegritetPage() {
               <strong>Vercel:</strong> Hosting av webbplatsen. Vercel behandlar teknisk data (IP-adresser, förfrågningsloggar) i enlighet med sin integritetspolicy.
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
-              <strong>Supabase:</strong> Lagring av räknarna för köpflödet (se avsnitt 2). Räknarna innehåller inga
-              personuppgifter och lagras i EU.
+              <strong>Vercel (Web Analytics):</strong> Räknar sidvisningar och stegen i köpflödet utan cookies och
+              utan att något sparas på din enhet. Händelserna som mäts är de fyra stegen i formuläret, klick på
+              Betala, om betalningen kunde startas eller gav ett fel, att nedladdningssidan visades och att PDF:en
+              laddades ner. Med varje händelse skickas bara mallens namn, vilket paket det gäller och om du använder
+              mobil eller dator, samt sidans adress utan sökord och betalningsuppgifter. Det du fyller i formulären
+              skickas aldrig. Läs mer i vår <a href="/cookies#vercel-analytics" className="text-gold-600 font-semibold hover:underline">cookiepolicy</a>.
             </p>
             <p className="text-navy-400 leading-relaxed mt-2">
               <strong>Google (Google Analytics):</strong> Statistik över hur webbplatsen används, och bara om du har
