@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { templates, categories } from '@/data/templates'
 import type { TemplateField } from '@/data/templates'
 import { trackEvent } from '@/lib/analytics'
+import { sparaSteg, felmeddelande } from '@/lib/stegsparning'
 import { getCredits, useCredit, PACKAGES } from '@/lib/packages'
 import { describeMissing, type MissingField } from '@/lib/document-data'
 import { formDefaults, todayInSweden } from '@/lib/form-defaults'
@@ -277,6 +278,9 @@ export default function SkapaPage() {
     if (new URLSearchParams(window.location.search).has('kvitto')) return
     countedSteps.current.add(step)
     sendTratt(t.slug, `steg${step}` as 'steg1' | 'steg2' | 'steg3' | 'steg4')
+    sparaSteg(`skapa_steg_${step}` as 'skapa_steg_1' | 'skapa_steg_2' | 'skapa_steg_3' | 'skapa_steg_4', t.slug, t.bilingual && packageType === 'bilingual' ? 'bilingual' : 'single')
+  // packageType ska inte räkna om steget; värdet läses när steget visas.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, step])
 
   // Fokus och skrollning till ett fält när det har ritats ut.
@@ -308,6 +312,7 @@ export default function SkapaPage() {
     // Tvåspråkig PDF kan bara väljas för mallar som har en engelsk version.
     const type = t.bilingual && packageType === 'bilingual' ? 'bilingual' : 'single'
     const price = PACKAGES[type].price
+    sparaSteg('betala_klick', t.slug, type)
 
     trackEvent('begin_checkout', {
       currency: 'SEK',
@@ -331,6 +336,7 @@ export default function SkapaPage() {
       const data = await res.json()
 
       if (data.url) {
+        sparaSteg('checkout_url_mottagen', t.slug, type)
         // Utkastet sparas med ny tidsstämpel innan kunden lämnar för Stripe.
         if (!writeDraft(slug, formData, { touch: true })) {
           setStorageError(true)
@@ -339,10 +345,12 @@ export default function SkapaPage() {
         window.location.href = data.url
       } else {
         sendTratt(t.slug, 'betala_fel')
+        sparaSteg('checkout_fel', t.slug, type, { fel: typeof data.error === 'string' ? data.error : `ingen url (HTTP ${res.status})` })
         alert('Något gick fel. Försök igen.')
       }
     } catch (err) {
       sendTratt(t.slug, 'betala_fel')
+      sparaSteg('checkout_fel', t.slug, type, { fel: felmeddelande(err) })
       console.error('Payment error:', err)
       alert('Kunde inte starta betalningen. Försök igen.')
     } finally {

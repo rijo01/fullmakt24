@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Samtycke } from '@/components/Samtycke'
 import { DraftCleanup } from '@/components/DraftCleanup'
 import { Landningssida } from '@/components/Landningssida'
+import { VercelAnalytics } from '@/components/VercelAnalytics'
 import { templates } from '@/data/templates'
 import { baseOpenGraph } from '@/lib/og'
 import { SITE_URL } from '@/lib/site'
@@ -59,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <DraftCleanup />
         {/* Besökets första sida, följer med köpet till Stripe (lib/landningssida.ts). */}
         <Landningssida />
+        {/* Cookiefri stegspårning i köpflödet (lib/stegsparning.ts). */}
+        <VercelAnalytics />
       </body>
     </html>
   )

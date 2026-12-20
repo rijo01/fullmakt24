@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { templates, categories } from '@/data/templates'
 import { trackEvent } from '@/lib/analytics'
+import { sparaSteg } from '@/lib/stegsparning'
 import { nySlug } from '@/lib/slug-alias'
 import { readDraft, clearDrafts, purgeOldDrafts, DRAFT_MAX_AGE_DAYS, type DraftData } from '@/lib/drafts'
 import { getPackage, getCredits, grantPackageCredits, getLastPackageSession, settleCreditPending, refundPendingCredits, creditWasRefunded } from '@/lib/packages'
@@ -155,6 +156,7 @@ function BetaldContent() {
       }
       setIncomplete(null)
       setDownloaded(true)
+      sparaSteg('pdf_nedladdad', t.slug, paidType)
     } catch (err) {
       console.error('PDF generation failed:', err)
       alert('Något gick fel. Kontakta support@fullmakt24.se med ditt betalnings-ID.')
@@ -183,6 +185,15 @@ function BetaldContent() {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, sessionId, verify])
+
+  // Stegspårning (lib/stegsparning.ts): en gång per sidvisning, när kontrollen
+  // mot Stripe är klar och det betalade paketet är känt.
+  const visadSkickad = useRef(false)
+  useEffect(() => {
+    if (verify === 'pending' || visadSkickad.current) return
+    visadSkickad.current = true
+    sparaSteg('betald_sida_visad', slug, paidType ?? packageParam, { verifiering: verify })
+  }, [verify, slug, paidType, packageParam])
 
   /* ── Betalningskontroll ───────────────────────────────────────────────── */
   if (verify === 'pending') {
