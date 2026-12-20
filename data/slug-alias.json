@@ -1,5 +1,5 @@
 {
-  "_om": "Mallar som har bytt slug eller slagits ihop (2026-12). Gammal slug -> ny slug och dess kategori. Läses av next.config.js (308 för /mallar och /skapa) och lib/slug-alias.ts (kvittolänkar, /betald, bevakningen). Ta aldrig bort en rad: gamla köp i Stripe har kvar den gamla slugen. 'andrade' är mallar som behållit sin slug men fått nya fält.",
+  "_om": "Mallar som har bytt slug eller slagits ihop (2026-12), och stavfel i slugs som rättats (2026-12-20). Gammal slug -> ny slug och dess kategori. Läses av next.config.js (301 för /mallar och /skapa) och lib/slug-alias.ts (kvittolänkar, /betald, bevakningen). Ta aldrig bort en rad: gamla köp i Stripe har kvar den gamla slugen. 'andrade' är mallar som behållit sin slug men fått nya fält.",
   "gamla": {
     "fullmakt-sjukvard-behandling-2026": { "ny": "fullmakt-sjukvard-behandling", "kategori": "vard-omsorg" },
     "fullmakt-sjukvard": { "ny": "fullmakt-sjukvard-behandling", "kategori": "vard-omsorg" },
@@ -21,7 +21,10 @@
     "fullmakt-arbetsgivarintyg-lon-2026": { "ny": "fullmakt-arbetsgivarintyg-lon", "kategori": "ekonomi-myndigheter" },
     "fullmakt-forsakring-skadesanmalan-2026": { "ny": "fullmakt-forsakring-skadesanmalan", "kategori": "ekonomi-myndigheter" },
     "medgivande-barn-ensamresa-flyg-2026": { "ny": "medgivande-barn-ensamresa-flyg", "kategori": "foraldrar-barn" },
-    "medgivande-medicinsk-behandling-utomlands-2026": { "ny": "medgivande-medicinsk-behandling-utomlands", "kategori": "foraldrar-barn" }
+    "medgivande-medicinsk-behandling-utomlands-2026": { "ny": "medgivande-medicinsk-behandling-utomlands", "kategori": "foraldrar-barn" },
+    "foraldraredgivande-resa-annan-vuxen": { "ny": "foraldramedgivande-resa-annan-vuxen", "kategori": "foraldrar-barn" },
+    "fullmakt-forsikringskassan": { "ny": "fullmakt-forsakringskassan", "kategori": "vard-omsorg" },
+    "fullmakt-csp-konto": { "ny": "fullmakt-csn-konto", "kategori": "ekonomi-myndigheter" }
   },
   "andrade": ["fullmakt-pension"]
 }

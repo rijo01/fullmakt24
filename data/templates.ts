@@ -207,7 +207,7 @@ function generateTemplates(): TemplateInput[] {
 
   // === FÖRÄLDRAR & BARN (1-20) ===
   const foraldrarTemplates: Partial<TemplateInput>[] = [
-    { id: 1, slug: 'foraldraredgivande-resa-annan-vuxen', name: 'Föräldramedgivande – resa med annan vuxen', description: 'Medgivande för barn att resa med annan vuxen än vårdnadshavare.' },
+    { id: 1, slug: 'foraldramedgivande-resa-annan-vuxen', name: 'Föräldramedgivande – resa med annan vuxen', description: 'Medgivande för barn att resa med annan vuxen än vårdnadshavare.' },
     { id: 2, slug: 'reseintyg-barn-internationell', name: 'Reseintyg för barn – internationell resa', description: 'Intyg från vårdnadshavare inför ett barns internationella resa.' },
     { id: 3, slug: 'resefullmakt-barn-eu', name: 'Resefullmakt för barn inom EU', description: 'Fullmakt för en annan vuxen som reser med ditt barn inom EU.' },
     { id: 4, slug: 'medgivande-skolresa', name: 'Medgivande vid skolresa', description: 'Medgivande för barn att delta i skolresa.' },
@@ -303,7 +303,7 @@ function generateTemplates(): TemplateInput[] {
     { id: 39, slug: 'fullmakt-tandvard', name: 'Fullmakt för tandvård', description: 'Fullmakt att boka och hantera tandvårdsärenden.' },
     { id: 40, slug: 'fullmakt-aldrevard', name: 'Fullmakt för äldreomsorg', description: 'Fullmakt att företräda äldre person i omsorgsärenden.' },
     { id: 41, slug: 'medgivande-medicinsk-behandling', name: 'Medgivande för medicinsk behandling', description: 'Medgivande till specifik medicinsk behandling.' },
-    { id: 42, slug: 'fullmakt-forsikringskassan', name: 'Fullmakt för Försäkringskassan', description: 'Fullmakt att företräda person hos Försäkringskassan.' },
+    { id: 42, slug: 'fullmakt-forsakringskassan', name: 'Fullmakt för Försäkringskassan', description: 'Fullmakt att företräda person hos Försäkringskassan.' },
     { id: 43, slug: 'fullmakt-journalhantering', name: 'Fullmakt för journalhantering', description: 'Fullmakt att begära ut journalhandlingar.' },
     { id: 44, slug: 'fullmakt-rehabilitering', name: 'Fullmakt för rehabilitering', description: 'Fullmakt att hantera rehabiliteringsärenden.' },
     { id: 46, slug: 'fullmakt-psykiatrisk-vard', name: 'Fullmakt för psykiatrisk vård', description: 'Fullmakt att hantera kontakter med psykiatrisk vård.' },
@@ -354,7 +354,7 @@ function generateTemplates(): TemplateInput[] {
     { id: 67, slug: 'fullmakt-tingsratten', name: 'Fullmakt för tingsrätten', description: 'Fullmakt att företräda vid tingsrätten.' },
     { id: 68, slug: 'fullmakt-aktiebolag', name: 'Fullmakt för aktiebolagsärenden', description: 'Fullmakt att agera för aktiebolag.' },
     { id: 69, slug: 'fullmakt-handelsbanken', name: 'Fullmakt för ärenden hos Handelsbanken', description: 'Fullmakt där du ger ett ombud rätt att sköta avgränsade ärenden åt dig hos Handelsbanken. Banken har egna rutiner och blanketter.' },
-    { id: 70, slug: 'fullmakt-csp-konto', name: 'Fullmakt för CSN-ärenden', description: 'Fullmakt att företräda hos CSN.' },
+    { id: 70, slug: 'fullmakt-csn-konto', name: 'Fullmakt för CSN-ärenden', description: 'Fullmakt att företräda hos CSN.' },
   ];
 
   ekonomiTemplates.forEach(t => {
@@ -4203,7 +4203,7 @@ function generateTemplates(): TemplateInput[] {
     'fullmakt-bouppteckning': [BANK],
     'fullmakt-migrationsverket': [BANK],
     'fullmakt-tingsratten': [BANK],
-    'fullmakt-csp-konto': [BANK],
+    'fullmakt-csn-konto': [BANK],
     'fullmakt-skatteverket': [BANK],
     'fullmakt-inkasso': [BANK],
     'fullmakt-aktiebolag': [BANK],
@@ -4309,7 +4309,7 @@ const EN_LEGAL_ANIMAL =
   'Based on the rules on agency in chapter 2 of the Swedish Contracts Act (avtalslagen (1915:218)).';
 
 const bilingualContent: Record<string, BilingualContent> = {
-  'foraldraredgivande-resa-annan-vuxen': {
+  'foraldramedgivande-resa-annan-vuxen': {
     documentTitle: 'MEDGIVANDE',
     standardText:
       'Undertecknad vårdnadshavare medger härmed att ovan angivet barn får resa tillsammans med den angivna vuxna under den period som anges i denna handling. Medgivandet omfattar resa till och från destinationen, in- och utresa över gränser samt att den angivna vuxna fattar de beslut om barnets omvårdnad som behövs under resan. Vårdnadshavaren är anträffbar på de kontaktuppgifter som anges ovan.',

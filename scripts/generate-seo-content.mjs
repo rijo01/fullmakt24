@@ -29,7 +29,7 @@ const categories = [
 
 // All 124 templates with their essential data
 const allTemplates = [
-  { id: 1, slug: 'foraldraredgivande-resa-annan-vuxen', name: 'Föräldramedgivande – resa med annan vuxen', categorySlug: 'foraldrar-barn', description: 'Medgivande för barn att resa med annan vuxen än vårdnadshavare.' },
+  { id: 1, slug: 'foraldramedgivande-resa-annan-vuxen', name: 'Föräldramedgivande – resa med annan vuxen', categorySlug: 'foraldrar-barn', description: 'Medgivande för barn att resa med annan vuxen än vårdnadshavare.' },
   { id: 2, slug: 'reseintyg-barn-internationell', name: 'Reseintyg för barn – internationell resa', categorySlug: 'foraldrar-barn', description: 'Intyg som krävs vid internationella resor med barn.' },
   { id: 3, slug: 'resefullmakt-barn-eu', name: 'Resefullmakt för barn inom EU', categorySlug: 'foraldrar-barn', description: 'Fullmakt specifikt anpassad för resor inom EU med barn.' },
   { id: 4, slug: 'medgivande-skolresa', name: 'Medgivande vid skolresa', categorySlug: 'foraldrar-barn', description: 'Medgivande för barn att delta i skolresa.' },
