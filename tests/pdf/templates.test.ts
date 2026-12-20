@@ -118,8 +118,8 @@ async function checkTemplate(t: Template): Promise<Problem[]> {
   return problems
 }
 
-test('malldatan: 229 mallar (238 före sammanslagningarna 2026-12), unika slugs, varje fält har en roll', () => {
-  assert.equal(templates.length, 229)
+test('malldatan: 227 mallar (238 före sammanslagningarna 2026-12, 2 borttagna 2026-12-20), unika slugs, varje fält har en roll', () => {
+  assert.equal(templates.length, 227)
   assert.equal(new Set(templates.map(t => t.slug)).size, templates.length)
   for (const t of templates) for (const f of t.fields) assert.ok(f.role, `${t.slug}: ${f.id} saknar roll`)
 })

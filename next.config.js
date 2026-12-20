@@ -1,9 +1,12 @@
 const { gamla } = require('./data/slug-alias.json')
+const borttagna = new Set(require('./data/borttagna-mallar.json').slugs)
 
 // Mallar som bytt slug eller slagits ihop (data/slug-alias.json): 301 i ett
 // steg till den nya adressen. /mallar/<valfri kategori>/<gammal> går direkt
 // till rätt kategori, och query-strängen (t.ex. ?kvitto=) följer med.
-const slugRedirects = Object.entries(gamla).flatMap(([gammal, { ny, kategori }]) => [
+// Borttagna mallar (data/borttagna-mallar.json) omdirigeras inte: de svarar 410
+// i middleware.ts, även om slugen finns kvar i slug-alias.json för gamla köp.
+const slugRedirects = Object.entries(gamla).filter(([gammal]) => !borttagna.has(gammal)).flatMap(([gammal, { ny, kategori }]) => [
   { source: `/mallar/:category/${gammal}`, destination: `/mallar/${kategori}/${ny}`, statusCode: 301 },
   { source: `/skapa/${gammal}`, destination: `/skapa/${ny}`, statusCode: 301 },
 ])

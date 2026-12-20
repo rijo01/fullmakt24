@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "test:pdf": "tsx --test tests/pdf/templates.test.ts",
-    "test:betald": "tsx --test tests/betald/betald.test.ts tests/betald/slug-alias.test.ts tests/betald/storage.test.ts",
+    "test:betald": "tsx --test tests/betald/betald.test.ts tests/betald/slug-alias.test.ts tests/betald/storage.test.ts tests/betald/borttagna.test.ts",
     "test:analytics": "tsx --test tests/analytics/analytics.test.ts tests/analytics/stegsparning.test.ts",
     "test:drafts": "tsx --test tests/drafts/drafts.test.ts",
     "test:form": "tsx --test tests/form/missing.test.ts tests/form/defaults.test.ts tests/form/giltiga-val.test.ts tests/form/datumforval.test.ts tests/form/review.test.ts",

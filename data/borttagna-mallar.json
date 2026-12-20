@@ -1,0 +1,7 @@
+{
+  "_om": "Mallar som har tagits bort (2026-12-20). /mallar/<valfri kategori>/<slug> och /skapa/<slug> svarar 410 Gone (middleware.ts) och omdirigeras inte (next.config.js hoppar över dem i slug-alias.json). En slug som finns kvar i slug-alias.json behålls där för gamla köp i Stripe.",
+  "slugs": [
+    "fullmakt-e-legitimation",
+    "fullmakt-bankapp-tillgang"
+  ]
+}

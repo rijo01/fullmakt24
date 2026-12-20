@@ -6,7 +6,7 @@ import { readDraft, writeDraft, purgeOldDrafts, clearDrafts, hasDrafts } from '.
 const storage = new Map<string,string>()
 let full = false
 let blocked = false
-const slug = 'fullmakt-bankapp-tillgang'
+const slug = 'fullmakt-bank'
 function deny() { if (blocked) throw new DOMException('Blockerad','SecurityError') }
 const st = {
   get length() { deny(); return storage.size },

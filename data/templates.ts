@@ -2971,7 +2971,7 @@ function generateTemplates(): TemplateInput[] {
       { q: "Behövs översättning?", a: "För utländska tjänster: ja, en auktoriserad översättning till engelska rekommenderas starkt." },
       { q: "Hur lång tid tar det att avsluta ett digitalt konto?", a: "Från några dagar till flera månader beroende på leverantör. Google har en särskild \"Inactive Account Manager\"-process." },
     ],
-    relatedIds: [202, 203, 204],
+    relatedIds: [202, 203],
     legalInfo: "Saknar enhetlig svensk reglering. Tjänsteleverantörers villkor och internationella riktlinjer gäller parallellt.",
     keywords: ["fullmakt Google", "Google-konto dödsbo", "Google legacy", "Gmail dödsbo"],
   } as TemplateInput);
@@ -3003,7 +3003,7 @@ function generateTemplates(): TemplateInput[] {
       { q: "Behövs översättning?", a: "För utländska tjänster: ja, en auktoriserad översättning till engelska rekommenderas starkt." },
       { q: "Hur lång tid tar det att avsluta ett digitalt konto?", a: "Från några dagar till flera månader beroende på leverantör. Google har en särskild \"Inactive Account Manager\"-process." },
     ],
-    relatedIds: [201, 203, 204],
+    relatedIds: [201, 203],
     legalInfo: "Saknar enhetlig svensk reglering. Tjänsteleverantörers villkor och internationella riktlinjer gäller parallellt.",
     keywords: ["fullmakt Apple ID", "Apple legacy contact", "iCloud dödsbo", "Apple konto avliden"],
   } as TemplateInput);
@@ -3035,68 +3035,13 @@ function generateTemplates(): TemplateInput[] {
       { q: "Behövs översättning?", a: "För utländska tjänster: ja, en auktoriserad översättning till engelska rekommenderas starkt." },
       { q: "Hur lång tid tar det att avsluta ett digitalt konto?", a: "Från några dagar till flera månader beroende på leverantör. Google har en särskild \"Inactive Account Manager\"-process." },
     ],
-    relatedIds: [201, 202, 204],
+    relatedIds: [201, 202],
     legalInfo: "Saknar enhetlig svensk reglering. Tjänsteleverantörers villkor och internationella riktlinjer gäller parallellt.",
     keywords: ["fullmakt Spotify", "Spotify dödsbo", "avsluta abonnemang fullmakt"],
   } as TemplateInput);
 
-  // Fullmakt bankapp tillgång
-  templates.push({
-    id: 204,
-    slug: 'fullmakt-bankapp-tillgang',
-    name: "Fullmakt för digitala bankärenden",
-    category: "Digitalt & Dödsbo",
-    categorySlug: 'digitalt-dodsbo',
-    description: "Ge ett ombud rätt att kontakta banken om ett angivet ärende.",
-    longDescription: "Beskriv vad ombudet ska få göra i kontakten med banken. Kontrollera bankens rutiner innan du skriver under. Ombudet får inte använda din personliga inloggning.",
-    fields: [
-      { id: 'kontoinnehavare_namn', label: 'Fullmaktsgivarens namn', type: 'text', placeholder: 'Anna Svensson', required: true, group: 'givare' },
-      { id: 'kontoinnehavare_pnr', label: 'Personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'givare' },
-      { id: 'kontoinnehavare_epost', label: 'Kontaktmejl (frivilligt)', pdfLabel: 'Kontaktmejl', type: 'email', placeholder: 'anna@exempel.se', required: false, group: 'givare' },
-      { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
-      { id: 'ombud_pnr', label: 'Ombudets personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
-      { id: 'ombud_relation', label: 'Relation till fullmaktsgivaren (frivilligt)', pdfLabel: 'Relation till fullmaktsgivaren', type: 'text', placeholder: 'Exempelvis anhörig', required: false, group: 'havare' },
-      { id: 'tjanst', label: 'Bank', type: 'text', placeholder: 'Bankens namn', required: true, group: 'detaljer' },
-      { id: 'syfte', label: 'Vad får ombudet göra?', pdfLabel: 'Uppdrag', type: 'textarea', placeholder: 'Kontakta banken om ett kontoutdrag för maj', helpText: 'Ange aldrig lösenord, PIN-koder eller säkerhetskoder. Ombudet får inte använda ditt BankID.', required: true, group: 'detaljer' },
-      { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['1 månad', '3 månader', '6 månader', '1 år'], required: true, group: 'detaljer' },
-    ],
-    faq: [
-      { q: 'Får ombudet använda mitt BankID?', a: 'Nej. Använd aldrig någon annans e-legitimation. Kontakta utfärdaren om du behöver hjälp.' },
-      { q: 'Vilka uppgifter ska jag fylla i?', a: 'Ange bankens namn och avgränsa ärendet. Skriv inte in lösenord eller säkerhetskoder.' },
-    ],
-    relatedIds: [164, 145],
-    legalInfo: "Avtalslagen (1915:218) och bankernas digitala tjänstevillkor.",
-    keywords: ["fullmakt bankapp", "fullmakt internetbank", "digital bank fullmakt"],
-  } as TemplateInput);
-
-  // Fullmakt e-legitimation
-  templates.push({
-    id: 205,
-    slug: 'fullmakt-e-legitimation',
-    name: "Fullmakt e-legitimation",
-    category: "Digitalt & Dödsbo",
-    categorySlug: 'digitalt-dodsbo',
-    description: "Fullmakt rörande e-legitimation / Mobilt BankID.",
-    longDescription: "Klargör att Mobilt BankID och Freja eID inte kan överlåtas – fullmakten reglerar istället att ombudet kan göra ärenden på fullmaktsgivarens vägnar mot myndigheter och banker.",
-    fields: [
-      { id: 'kontoinnehavare_namn', label: 'Fullmaktsgivarens namn', type: 'text', placeholder: 'Anna Svensson', required: true, group: 'givare' },
-      { id: 'kontoinnehavare_pnr', label: 'Personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'givare' },
-      { id: 'kontoinnehavare_epost', label: 'Kontaktmejl (frivilligt)', pdfLabel: 'Kontaktmejl', type: 'email', placeholder: 'anna@exempel.se', required: false, group: 'givare' },
-      { id: 'ombud_namn', label: 'Ombudets fullständiga namn', type: 'text', placeholder: 'Erik Svensson', required: true, group: 'havare' },
-      { id: 'ombud_pnr', label: 'Ombudets personnummer', type: 'personnummer', placeholder: 'ÅÅMMDD-XXXX', required: true, group: 'havare' },
-      { id: 'ombud_relation', label: 'Relation till fullmaktsgivaren (frivilligt)', pdfLabel: 'Relation till fullmaktsgivaren', type: 'text', placeholder: 'Exempelvis anhörig', required: false, group: 'havare' },
-      { id: 'tjanst', label: 'Utfärdare av e-legitimationen', type: 'text', placeholder: 'Namnet på banken eller utfärdaren', required: true, group: 'detaljer' },
-      { id: 'syfte', label: 'Vad får ombudet göra?', pdfLabel: 'Uppdrag', type: 'textarea', placeholder: 'Fråga utfärdaren hur jag kan få hjälp med min e-legitimation', helpText: 'Ange aldrig lösenord, PIN-koder eller säkerhetskoder. Ombudet får inte använda ditt BankID.', required: true, group: 'detaljer' },
-      { id: 'giltighetstid', label: 'Giltighetstid', type: 'select', options: ['1 månad', '3 månader', '6 månader', '1 år'], required: true, group: 'detaljer' },
-    ],
-    faq: [
-      { q: 'Får ombudet använda mitt BankID?', a: 'Nej. Använd aldrig någon annans e-legitimation. Kontakta utfärdaren om du behöver hjälp.' },
-      { q: 'Vilka uppgifter ska jag fylla i?', a: 'Ange utfärdarens namn och avgränsa ärendet. Skriv inte in lösenord eller säkerhetskoder.' },
-    ],
-    relatedIds: [204, 164, 169],
-    legalInfo: "BankID-koden är personlig enligt avtal med utfärdaren. Fullmakter ersätter inte e-legitimation utan kompletterar.",
-    keywords: ["fullmakt e-legitimation", "fullmakt BankID", "Freja eID fullmakt"],
-  } as TemplateInput);
+  // id 204 (fullmakt-bankapp-tillgang) och 205 (fullmakt-e-legitimation) togs
+  // bort 2026-12-20. Adresserna svarar 410 (data/borttagna-mallar.json).
 
   // Fullmakt Microsoft-konto
   templates.push({
